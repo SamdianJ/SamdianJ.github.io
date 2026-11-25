@@ -7,10 +7,14 @@ type Entry = {
   text: Copy;
   id?: string;
   figure?: keyof typeof figures;
+  detail?: Copy;
+  reference?: { url: string; title: Copy };
+  film?: { name: string; alt: Copy; caption: Copy };
 };
 export type Study = {
   slug: string;
   media: string;
+  stillCover?: boolean;
   title: Copy;
   method: Copy;
   intro: Copy;
@@ -23,6 +27,19 @@ export type Study = {
 };
 
 export const figures = {
+  directTimings: {
+    file: "direct-step-times.webp",
+    width: 1440,
+    height: 704,
+    alt: [
+      "Step timings for two collision refresh schedules in an eight-cable pile. The median times are 3.75 and 7.61 milliseconds.",
+      "八根线缆堆叠时两种碰撞检测频率的逐步计时，中位数分别为 3.75 和 7.61 毫秒。",
+    ],
+    caption: [
+      "Eight cables with nine segments each. Both runs use a 5 ms simulation step and ten outer iterations. The chart shows the 60 measured steps after 20 warm-up steps.",
+      "八根线缆，每根九段。两组均采用 5 ms 仿真步长，每步做十次外层迭代。图中是预热 20 步后的 60 步计时。",
+    ],
+  },
   release: {
     file: "cable-release-fit.webp",
     width: 1920,
@@ -80,46 +97,65 @@ export const figures = {
 export const studies: Study[] = [
   {
     slug: "cable-rod-simulation",
-    media: "cable",
+    media: "direct-branch",
+    stillCover: true,
     title: ["Cable dynamics", "线缆动力学"],
-    method: ["Elastic rods / Robot coupling", "弹性杆 / 机器人耦合"],
+    method: ["Newton / XPBD", "Newton / XPBD"],
     intro: [
-      "How does a cable transmit a load from the gripper to its free end?",
-      "夹爪施加的载荷，怎样沿一根柔性线缆传到自由端？",
+      "My main cable project is a high-performance direct solver for single cables and branched harnesses in Newton. A separate MuJoCo prototype explored discrete elastic rods.",
+      "我的主要工作是在 Newton 中为单根线缆和分支线束开发高性能直接求解器。另一项独立工作是在 MuJoCo 中试验离散弹性杆模型。",
     ],
     description: [
-      "Bending, twisting and lifting flexible cables with a robot gripper.",
-      "模拟线缆弯曲、扭转，以及夹爪抓取后的受力和运动。",
+      "A high-performance direct solver for branched cables in Newton, and an earlier discrete elastic rod prototype in MuJoCo.",
+      "面向分支线束的 Newton 高性能直接求解器，以及早期在 MuJoCo 中实现的离散弹性杆原型。",
     ],
     alt: [
-      "Franka gripper lifting a multicolored flexible cable from a work surface.",
-      "Franka 夹爪从桌面提起一根按节段着色的柔性线缆。",
+      "A simulated Y-shaped cable with a gold trunk and two branches in blue and red.",
+      "Y 形线束的仿真构型，金色主干在交点分成蓝、红两支。",
     ],
     caption: [
-      "Franka cable lift. The colored segments follow the rod as contact moves along it.",
-      "Franka 抬线仿真。颜色标出杆的各节段，可以观察夹爪附近的弯曲和接触。",
+      "Newton Direct Solver. In this gravity test, the first segment is fixed. The image shows the poses of all 22 segments after 600 steps.",
+      "Newton Direct Solver 的重力算例。主干首段固定，图中是第 600 步时全部 22 个杆段的位姿。",
     ],
     entries: [
       {
-        heading: ["Chains and branches", "单链与分支"],
-        text: [
-          "I built cable models in Genesis and Newton for hanging chains, branched harnesses and cables with attached plugs. A tree-structured material solve handles stretch, bend and twist. XPBD handles contact constraints, including self-contact and gripper contact.",
-          "我在 Genesis 和 Newton 中搭建悬垂线缆、分支线束和带插头的模型。树状材料求解处理拉伸、弯曲和扭转，XPBD 负责线缆自接触和夹爪接触等约束。",
+        id: "direct-solver",
+        heading: [
+          "Newton Cable Direct Solver",
+          "Newton Direct Solver · XPBD 线缆求解器",
         ],
+        text: [
+          "I use the cable’s branching topology to solve stretch, bend and twist together. The solver eliminates each branch from its tip toward the trunk, then propagates the correction back to every segment. The same material solve works for a chain and a Y-shaped harness. XPBD handles self-contact, contact with rigid bodies and joints that attach a plug or another rigid body to the cable. For robot manipulation, a coupling interface passes gripper motion to the cable and sends the reaction force and torque back to the robot.",
+          "我利用线束的树状拓扑，把拉伸、弯曲和扭转放进同一个材料系统。求解器先从各支路末端向主干消元，再沿树回代，得到每一段的修正量。单根线缆和 Y 形分支可以用同一套算法。线缆自接触、与刚体的接触，以及线端固定插头等关节约束由 XPBD 处理。在机器人操作算例里，耦合接口把夹爪运动传给线缆，再把反力和反力矩传回机器人。",
+        ],
+        detail: [
+          "Collision detection accounts for a substantial part of the step cost in a cable pile. With eight cables, refreshing contacts once per step took a median 3.75 ms. Adding a refresh in each of the ten outer iterations brought the median to 7.61 ms. At the end of each run, the largest positional mismatch between connected segments was about 0.147 mm.",
+          "在线缆堆叠实验中，重复检测碰撞占了相当一部分耗时。八根线缆每步检测一次碰撞，单步耗时中位数为 3.75 ms。在十次外层迭代中每轮再检测一次，中位数升至 7.61 ms。两组在计时结束时，相连杆段的位置残差最大值均约为 0.147 mm。",
+        ],
+        figure: "directTimings",
       },
       {
-        heading: ["Rest curvature and twist", "自然曲率与扭转"],
+        id: "mujoco-der",
+        reference: {
+          url: "https://mujoco.readthedocs.io/en/4.0.0/modeling.html#deformable-objects",
+          title: ["MuJoCo 4.0 rod documentation", "MuJoCo 4.0 一维弹性杆文档"],
+        },
+        heading: ["MuJoCo Cable · DER prototype", "MuJoCo Cable · DER 原型"],
         text: [
-          "A discrete elastic rod retains a preferred curvature and resists twisting. I test these responses separately with a cantilever, a naturally curved rod released from straight, and a cable driven in torsion before combining them in a grasp.",
-          "离散弹性杆保留自然曲率，并对扭转产生恢复力矩。我用悬臂下垂、弯杆拉直后释放和扭转载荷分别检验这些响应，再将它们放入抓取场景。",
+          "I built this prototype to explore how a discrete elastic rod bends back toward its rest shape and transmits twist during manipulation. I tested it with a cantilever, a rod released from straight and a Franka cable lift. MuJoCo 4.0 now provides native one-dimensional rods with bending and torsion. I keep this implementation as a record of the earlier experiments.",
+          "这项原型工作用离散弹性杆（DER）研究线缆怎样恢复自然曲率，以及夹持时怎样传递扭矩。我用悬臂下垂、弯杆拉直后释放和 Franka 抬线分别观察这些响应。MuJoCo 4.0 已原生支持一维杆的弯曲和扭转，这里保留早期实现和实验记录。",
         ],
-      },
-      {
-        heading: ["Closing the force loop", "把载荷传回机器人"],
-        text: [
-          "In the partitioned implementation, MuJoCo advances the robot and a separate solver advances the cable. Each substep transfers robot motion to the cable and returns forces and torques to the robot. A plug attachment makes errors at that interface particularly easy to see.",
-          "在分区耦合实现里，MuJoCo 推进机器人，独立求解器推进线缆。每个子步先将机器人运动传给线缆，再将力和力矩传回机器人。插头与线尾的固定连接让接口误差更容易暴露。",
-        ],
+        film: {
+          name: "cable",
+          alt: [
+            "A Franka gripper lifts a segmented cable in the MuJoCo DER experiment.",
+            "MuJoCo DER 实验中，Franka 夹爪提起一根按节段着色的线缆。",
+          ],
+          caption: [
+            "Franka cable lift in the MuJoCo DER prototype. The colored segments show how the cable bends near the gripper.",
+            "MuJoCo DER 原型的 Franka 抬线回放。各杆段分别着色，便于观察夹爪附近的弯曲。",
+          ],
+        },
       },
     ],
   },

@@ -170,7 +170,17 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
         <p className="case-intro">{tr(s.intro, lang)}</p>
       </header>
       <figure className={"case-film case-" + s.media}>
-        <Film name={s.media} alt={tr(s.alt, lang)} lang={lang} />
+        {s.stillCover ? (
+          <img
+            className="case-still"
+            src={mediaPath(s.media + ".webp")}
+            alt={tr(s.alt, lang)}
+            width={1280}
+            height={640}
+          />
+        ) : (
+          <Film name={s.media} alt={tr(s.alt, lang)} lang={lang} />
+        )}
         <figcaption>{tr(s.caption, lang)}</figcaption>
       </figure>
       <div className="entries">
@@ -179,6 +189,22 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
             <h2>{tr(e.heading, lang)}</h2>
             <div>
               <p>{tr(e.text, lang)}</p>
+              {e.reference && (
+                <a className="text-link" href={e.reference.url}>
+                  {tr(e.reference.title, lang)}
+                </a>
+              )}
+              {e.detail && <p>{tr(e.detail, lang)}</p>}
+              {e.film && (
+                <figure className="plot">
+                  <Film
+                    name={e.film.name}
+                    alt={tr(e.film.alt, lang)}
+                    lang={lang}
+                  />
+                  <figcaption>{tr(e.film.caption, lang)}</figcaption>
+                </figure>
+              )}
               {e.figure && <StudyFigure name={e.figure} lang={lang} />}
             </div>
           </section>
