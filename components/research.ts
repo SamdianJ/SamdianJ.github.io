@@ -7,39 +7,24 @@ type Entry = {
   text: Copy;
   id?: string;
   figure?: keyof typeof figures;
-  detail?: Copy;
   reference?: { url: string; title: Copy };
   film?: { name: string; alt: Copy; caption: Copy };
 };
 export type Study = {
   slug: string;
   media: string;
-  stillCover?: boolean;
   title: Copy;
   method: Copy;
   intro: Copy;
   description: Copy;
   alt: Copy;
-  caption: Copy;
+  caption?: Copy;
   entries: Entry[];
   credit?: Copy;
   sources?: { url: string; name: string }[];
 };
 
 export const figures = {
-  directTimings: {
-    file: "direct-step-times.webp",
-    width: 1440,
-    height: 704,
-    alt: [
-      "Step timings for two collision refresh schedules in an eight-cable pile. The median times are 3.75 and 7.61 milliseconds.",
-      "八根线缆堆叠时两种碰撞检测频率的逐步计时，中位数分别为 3.75 和 7.61 毫秒。",
-    ],
-    caption: [
-      "Eight cables with nine segments each. Both runs use a 5 ms simulation step and ten outer iterations. Across 60 host-timed steps after 20 warm-up steps, the median was 3.75 ms with one collision refresh and 7.61 ms with an extra refresh each iteration.",
-      "八根线缆，每根九段。两组均采用 5 ms 仿真步长，每步做十次外层迭代。预热 20 步后的 60 步主机侧计时中，每步检测一次碰撞的中位数为 3.75 ms，每轮迭代再检测一次为 7.61 ms。",
-    ],
-  },
   release: {
     file: "cable-release-fit.webp",
     width: 1920,
@@ -97,67 +82,71 @@ export const figures = {
 export const studies: Study[] = [
   {
     slug: "cable-rod-simulation",
-    media: "direct-branch",
-    stillCover: true,
+    media: "direct-demo",
     title: ["Cable dynamics", "线缆动力学"],
-    method: ["Newton / XPBD", "Newton / XPBD"],
+    method: ["Newton / MuJoCo", "Newton / MuJoCo"],
     intro: [
-      "My main cable project is a high-performance direct solver for single cables and branched harnesses in Newton. A separate MuJoCo prototype explored discrete elastic rods.",
-      "我的主要工作是在 Newton 中为单根线缆和分支线束开发高性能直接求解器。另一项独立工作是在 MuJoCo 中试验离散弹性杆模型。",
+      "Two projects explore how cables move when a robot grasps a plug, lifts a lead or guides a harness through several points of contact.",
+      "机械臂抓起插头、提起线缆或整理线束时，线缆会怎样弯曲，又会在哪里发生接触？这两个项目分别在 Newton 和 MuJoCo 中展示了这些操作。",
     ],
     description: [
-      "A high-performance direct solver for branched cables in Newton, and an earlier discrete elastic rod prototype in MuJoCo.",
-      "面向分支线束的 Newton 高性能直接求解器，以及早期在 MuJoCo 中实现的离散弹性杆原型。",
+      "A high-performance cable solver for Newton and an earlier MuJoCo prototype for manipulating flexible leads.",
+      "面向线缆与分支线束的 Newton 高性能求解器，以及用于带线插头操作的早期 MuJoCo 原型。",
     ],
     alt: [
-      "A simulated Y-shaped cable with a gold trunk and two branches in blue and red.",
-      "Y 形线束的仿真构型，金色主干在交点分成蓝、红两支。",
-    ],
-    caption: [
-      "Newton Direct Solver. In this gravity test, the first segment is fixed. The image shows the poses of all 22 segments after 600 steps.",
-      "Newton Direct Solver 的重力算例。主干首段固定，图中是第 600 步时全部 22 个杆段的位姿。",
+      "A robot gripper beside blue cables routed through fixtures on a workbench.",
+      "机械臂夹爪位于理线台上方，蓝色线缆穿过多个固定件。",
     ],
     entries: [
       {
         id: "direct-solver",
-        heading: [
-          "Newton Cable Direct Solver",
-          "Newton Direct Solver · XPBD 线缆求解器",
-        ],
+        heading: ["Newton Cable Direct Solver", "Newton Direct Solver"],
         text: [
-          "Fix the trunk of a Y-shaped cable and pull on one branch. The fork moves, so the other branch responds too. I model each segment by its position and orientation. After predicting its motion, the solver measures how far connected endpoints have separated and how far their relative rotation has moved from the cable’s rest shape. Those errors determine the corrections for stretch, shear, bend and twist.",
-          "固定 Y 形线束的主干，拉动一条支路，分叉点和另一条支路也会响应。我用位置和朝向描述每一段杆。预测运动后，求解器检查两个量，即相连杆段的端点错开了多少，两段的相对转角偏离静止形状多少。前者对应拉伸与剪切，后者对应弯曲与扭转。",
+          "My main cable solver handles single cables and branched harnesses in Newton. It supports bending, twisting, self-contact and contact with rigid objects, so a robot can guide a cable through fixtures while other segments remain in contact.",
+          "这是我在线缆仿真上的主要工作。它能模拟单根线缆和分支线束的弯曲、扭转、自接触，以及线缆与夹具的接触，可用于机械臂牵引线缆、绕过固定件和多点理线。",
         ],
-        detail: [
-          "Each segment has six unknowns, three translations and three rotations. Working inward from the tips, the direct solver combines each branch’s stiffness and load at the fork. It then works outward to recover every segment’s correction. A fixed plug attachment can join this material tree. An outer loop alternates the material solve with the remaining joint and XPBD contact corrections, including cable self-contact.",
-          "每段要求解三个平移增量和三个旋转增量。直接求解器先从两侧末端向主干消元，把每条支路的等效刚度与载荷汇到分叉点，再从根向外回代，得到每段的修正量。符合条件的线端插头固定连接也会进入材料树。外层迭代再处理剩余关节和 XPBD 接触，包括线缆自接触。",
-        ],
-        figure: "directTimings",
+        reference: {
+          url: "https://github.com/SamdianJ/DLO/tree/main/direct",
+          title: [
+            "GitHub · DLO/direct (private)",
+            "GitHub 源码 · DLO/direct（私有）",
+          ],
+        },
+        film: {
+          name: "direct-demo",
+          alt: [
+            "Cable bending and twisting tests, followed by robotic cable routing and a multi-contact comparison.",
+            "线缆弯曲与扭转测试、机械臂理线和多接触场景对照。",
+          ],
+          caption: [
+            "1:29 · From bending and torsion tests to robot cable routing.",
+            "1:29 · 从弯曲、扭转测试到机械臂理线。",
+          ],
+        },
       },
       {
         id: "mujoco-der",
-        reference: {
-          url: "https://mujoco.readthedocs.io/en/4.0.0/modeling.html#deformable-objects",
-          title: ["MuJoCo 4.0 rod documentation", "MuJoCo 4.0 一维弹性杆文档"],
-        },
         heading: ["MuJoCo Cable · DER prototype", "MuJoCo Cable · DER 原型"],
         text: [
-          "A cable can twist even when its centerline stays straight. In this prototype, the centerline gives each segment a tangent, and a material angle records how far its cross-section has turned about that tangent. Transporting a reference frame along the rod lets me compare bending and twist with the rod’s rest shape. Those differences store elastic energy.",
-          "一根线缆即使中心线仍是直的，也可以绕轴扭转。在这个原型里，中心线给出每段的切向，材料角记录截面绕切向转了多少。把参考标架沿杆平行运输，就能用一致的坐标比较当前与静止形状的弯曲、扭转，算出储存的弹性能。",
+          "I used this earlier MuJoCo prototype to simulate how a cable bends and twists as a robot moves its plug. In the demo, a gripper lifts the plug from the floor and the trailing cable changes shape as it is pulled.",
+          "这项早期 MuJoCo 原型用来模拟带线插头操作中的弯曲和扭转。片中夹爪从地面提起插头，拖在后方的线缆随牵引改变形状。",
         ],
-        detail: [
-          "The negative gradient of that energy gives the restoring force at each node. In the Franka replay, an interior node shares its force between the adjacent rigid segments, with a torque set by its lever arm. MuJoCo advances the robot and resolves contact. The cantilever example instead projects the forces onto joint axes. I keep these experiments as a record of the prototype now that MuJoCo 4.0 includes native rods.",
-          "弹性能对节点位置的负梯度给出恢复力。在下方的 Franka 实验里，内部节点把力分给相邻两段，再按力臂施加力矩，由 MuJoCo 处理接触并推进机器人运动。悬臂算例则把恢复力折算为关节轴上的力矩。MuJoCo 4.0 已有原生一维弹性杆，这里保留早期原型及其实验记录。",
-        ],
+        reference: {
+          url: "https://github.com/SamdianJ/DLO/tree/main/mujoco_der",
+          title: [
+            "GitHub · DLO/mujoco_der (private)",
+            "GitHub 源码 · DLO/mujoco_der（私有）",
+          ],
+        },
         film: {
-          name: "cable",
+          name: "mujoco-demo",
           alt: [
-            "A Franka gripper lifts a segmented cable in the MuJoCo DER experiment.",
-            "MuJoCo DER 实验中，Franka 夹爪提起一根按节段着色的线缆。",
+            "A gripper grasps a green plug beside a blue cabinet and lifts it with the cable attached.",
+            "夹爪在蓝色机柜旁抓住绿色插头，连同线缆一起提起。",
           ],
           caption: [
-            "Franka cable lift in the MuJoCo DER prototype. The colored segments show how the cable bends near the gripper.",
-            "MuJoCo DER 原型的 Franka 抬线回放。各杆段分别着色，便于观察夹爪附近的弯曲。",
+            "0:55 · Lifting a tethered plug beside a cabinet.",
+            "0:55 · 机柜旁的带线插头抓取与提起。",
           ],
         },
       },

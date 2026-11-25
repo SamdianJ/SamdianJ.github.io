@@ -169,44 +169,39 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
         <h1>{tr(s.title, lang)}</h1>
         <p className="case-intro">{tr(s.intro, lang)}</p>
       </header>
-      <figure className={"case-film case-" + s.media}>
-        {s.stillCover ? (
-          <img
-            className="case-still"
-            src={mediaPath(s.media + ".webp")}
-            alt={tr(s.alt, lang)}
-            width={1280}
-            height={640}
-          />
-        ) : (
+      {s.caption && (
+        <figure className={"case-film case-" + s.media}>
           <Film name={s.media} alt={tr(s.alt, lang)} lang={lang} />
-        )}
-        <figcaption>{tr(s.caption, lang)}</figcaption>
-      </figure>
+          <figcaption>{tr(s.caption, lang)}</figcaption>
+        </figure>
+      )}
       <div className="entries">
         {s.entries.map((e) => (
-          <section key={e.heading[0]} id={e.id} className="entry">
+          <section
+            key={e.heading[0]}
+            id={e.id}
+            className={e.film ? "entry demo-entry" : "entry"}
+          >
             <h2>{tr(e.heading, lang)}</h2>
-            <div>
+            <div className="entry-copy">
               <p>{tr(e.text, lang)}</p>
-              {e.detail && <p>{tr(e.detail, lang)}</p>}
               {e.reference && (
                 <a className="text-link" href={e.reference.url}>
                   {tr(e.reference.title, lang)}
                 </a>
               )}
-              {e.film && (
-                <figure className="plot">
-                  <Film
-                    name={e.film.name}
-                    alt={tr(e.film.alt, lang)}
-                    lang={lang}
-                  />
-                  <figcaption>{tr(e.film.caption, lang)}</figcaption>
-                </figure>
-              )}
               {e.figure && <StudyFigure name={e.figure} lang={lang} />}
             </div>
+            {e.film && (
+              <figure className="demo-film">
+                <Film
+                  name={e.film.name}
+                  alt={tr(e.film.alt, lang)}
+                  lang={lang}
+                />
+                <figcaption>{tr(e.film.caption, lang)}</figcaption>
+              </figure>
+            )}
           </section>
         ))}
       </div>
