@@ -1,27 +1,35 @@
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Lang, localePath } from "./research";
 
-const nav = [
-  ["Projects", "/projects"],
-  ["Notes", "/notes"],
-  ["Talks", "/talks"],
-  ["About", "/about"],
-] as const;
-
-export function SiteHeader() {
+export function SiteHeader({ lang }: { lang: Lang }) {
+  const pathname = usePathname() || "/";
+  const page = pathname.replace(/^\/zh(?=\/|$)/, "") || "/";
+  const en = lang === "en";
   return (
-    <header className="siteHeader">
-      <div className="shell headerInner">
-        <Link className="brand" href="/" aria-label="Home">
-          <span className="brandMark">YJ</span>
+    <header className="top">
+      <div className="shell mast">
+        <Link className="wordmark" href={localePath(lang, "/")}>
+          <b aria-hidden="true">yj</b>
           <span>Yuting Jiang</span>
         </Link>
-        <nav className="nav" aria-label="Primary navigation">
-          {nav.map(([label, href]) => (
-            <Link key={href} href={href}>{label}</Link>
-          ))}
+        <nav aria-label={en ? "Primary" : "主导航"}>
+          <Link href={localePath(lang, "/#work")}>{en ? "Work" : "研究"}</Link>
+          <Link href={localePath(lang, "/about/")}>
+            {en ? "About" : "关于"}
+          </Link>
+          <a href="https://github.com/SamdianJ">GitHub</a>
+          <Link
+            className="locale"
+            lang={en ? "zh-Hans" : "en"}
+            hrefLang={en ? "zh-Hans" : "en"}
+            href={localePath(en ? "zh" : "en", page)}
+          >
+            {en ? "中文" : "EN"}
+          </Link>
         </nav>
       </div>
     </header>
   );
 }
-
