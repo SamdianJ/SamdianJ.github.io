@@ -36,8 +36,8 @@ export const figures = {
       "八根线缆堆叠时两种碰撞检测频率的逐步计时，中位数分别为 3.75 和 7.61 毫秒。",
     ],
     caption: [
-      "Eight cables with nine segments each. Both runs use a 5 ms simulation step and ten outer iterations. The chart shows the 60 measured steps after 20 warm-up steps.",
-      "八根线缆，每根九段。两组均采用 5 ms 仿真步长，每步做十次外层迭代。图中是预热 20 步后的 60 步计时。",
+      "Eight cables with nine segments each. Both runs use a 5 ms simulation step and ten outer iterations. Across 60 host-timed steps after 20 warm-up steps, the median was 3.75 ms with one collision refresh and 7.61 ms with an extra refresh each iteration.",
+      "八根线缆，每根九段。两组均采用 5 ms 仿真步长，每步做十次外层迭代。预热 20 步后的 60 步主机侧计时中，每步检测一次碰撞的中位数为 3.75 ms，每轮迭代再检测一次为 7.61 ms。",
     ],
   },
   release: {
@@ -125,12 +125,12 @@ export const studies: Study[] = [
           "Newton Direct Solver · XPBD 线缆求解器",
         ],
         text: [
-          "I use the cable’s branching topology to solve stretch, bend and twist together. The solver eliminates each branch from its tip toward the trunk, then propagates the correction back to every segment. The same material solve works for a chain and a Y-shaped harness. XPBD handles self-contact, contact with rigid bodies and joints that attach a plug or another rigid body to the cable. For robot manipulation, a coupling interface passes gripper motion to the cable and sends the reaction force and torque back to the robot.",
-          "我利用线束的树状拓扑，把拉伸、弯曲和扭转放进同一个材料系统。求解器先从各支路末端向主干消元，再沿树回代，得到每一段的修正量。单根线缆和 Y 形分支可以用同一套算法。线缆自接触、与刚体的接触，以及线端固定插头等关节约束由 XPBD 处理。在机器人操作算例里，耦合接口把夹爪运动传给线缆，再把反力和反力矩传回机器人。",
+          "Fix the trunk of a Y-shaped cable and pull on one branch. The fork moves, so the other branch responds too. I model each segment by its position and orientation. After predicting its motion, the solver measures how far connected endpoints have separated and how far their relative rotation has moved from the cable’s rest shape. Those errors determine the corrections for stretch, shear, bend and twist.",
+          "固定 Y 形线束的主干，拉动一条支路，分叉点和另一条支路也会响应。我用位置和朝向描述每一段杆。预测运动后，求解器检查两个量，即相连杆段的端点错开了多少，两段的相对转角偏离静止形状多少。前者对应拉伸与剪切，后者对应弯曲与扭转。",
         ],
         detail: [
-          "Collision detection accounts for a substantial part of the step cost in a cable pile. With eight cables, refreshing contacts once per step took a median 3.75 ms. Adding a refresh in each of the ten outer iterations brought the median to 7.61 ms. At the end of each run, the largest positional mismatch between connected segments was about 0.147 mm.",
-          "在线缆堆叠实验中，重复检测碰撞占了相当一部分耗时。八根线缆每步检测一次碰撞，单步耗时中位数为 3.75 ms。在十次外层迭代中每轮再检测一次，中位数升至 7.61 ms。两组在计时结束时，相连杆段的位置残差最大值均约为 0.147 mm。",
+          "Each segment has six unknowns, three translations and three rotations. Working inward from the tips, the direct solver combines each branch’s stiffness and load at the fork. It then works outward to recover every segment’s correction. A fixed plug attachment can join this material tree. An outer loop alternates the material solve with the remaining joint and XPBD contact corrections, including cable self-contact.",
+          "每段要求解三个平移增量和三个旋转增量。直接求解器先从两侧末端向主干消元，把每条支路的等效刚度与载荷汇到分叉点，再从根向外回代，得到每段的修正量。符合条件的线端插头固定连接也会进入材料树。外层迭代再处理剩余关节和 XPBD 接触，包括线缆自接触。",
         ],
         figure: "directTimings",
       },
@@ -142,8 +142,12 @@ export const studies: Study[] = [
         },
         heading: ["MuJoCo Cable · DER prototype", "MuJoCo Cable · DER 原型"],
         text: [
-          "I built this prototype to explore how a discrete elastic rod bends back toward its rest shape and transmits twist during manipulation. I tested it with a cantilever, a rod released from straight and a Franka cable lift. MuJoCo 4.0 now provides native one-dimensional rods with bending and torsion. I keep this implementation as a record of the earlier experiments.",
-          "这项原型工作用离散弹性杆（DER）研究线缆怎样恢复自然曲率，以及夹持时怎样传递扭矩。我用悬臂下垂、弯杆拉直后释放和 Franka 抬线分别观察这些响应。MuJoCo 4.0 已原生支持一维杆的弯曲和扭转，这里保留早期实现和实验记录。",
+          "A cable can twist even when its centerline stays straight. In this prototype, the centerline gives each segment a tangent, and a material angle records how far its cross-section has turned about that tangent. Transporting a reference frame along the rod lets me compare bending and twist with the rod’s rest shape. Those differences store elastic energy.",
+          "一根线缆即使中心线仍是直的，也可以绕轴扭转。在这个原型里，中心线给出每段的切向，材料角记录截面绕切向转了多少。把参考标架沿杆平行运输，就能用一致的坐标比较当前与静止形状的弯曲、扭转，算出储存的弹性能。",
+        ],
+        detail: [
+          "The negative gradient of that energy gives the restoring force at each node. In the Franka replay, an interior node shares its force between the adjacent rigid segments, with a torque set by its lever arm. MuJoCo advances the robot and resolves contact. The cantilever example instead projects the forces onto joint axes. I keep these experiments as a record of the prototype now that MuJoCo 4.0 includes native rods.",
+          "弹性能对节点位置的负梯度给出恢复力。在下方的 Franka 实验里，内部节点把力分给相邻两段，再按力臂施加力矩，由 MuJoCo 处理接触并推进机器人运动。悬臂算例则把恢复力折算为关节轴上的力矩。MuJoCo 4.0 已有原生一维弹性杆，这里保留早期原型及其实验记录。",
         ],
         film: {
           name: "cable",

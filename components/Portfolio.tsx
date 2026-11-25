@@ -189,12 +189,12 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
             <h2>{tr(e.heading, lang)}</h2>
             <div>
               <p>{tr(e.text, lang)}</p>
+              {e.detail && <p>{tr(e.detail, lang)}</p>}
               {e.reference && (
                 <a className="text-link" href={e.reference.url}>
                   {tr(e.reference.title, lang)}
                 </a>
               )}
-              {e.detail && <p>{tr(e.detail, lang)}</p>}
               {e.film && (
                 <figure className="plot">
                   <Film
