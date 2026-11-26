@@ -304,6 +304,9 @@ img {
 .thumb-monolithic img {
   object-position: center 54%;
 }
+.thumb-rj45-replug-v4 img {
+  object-position: 25% center;
+}
 .card-link:hover img {
   transform: scale(1.025);
 }
@@ -402,7 +405,7 @@ img {
 .case-film .film {
   max-height: 620px;
 }
-.case-calibration .film {
+.case-rj45-replug-v4 .film {
   aspect-ratio: 8 / 3;
 }
 .case-film video {

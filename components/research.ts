@@ -18,7 +18,6 @@ export type Study = {
   intro: Copy;
   description: Copy;
   alt: Copy;
-  leadFilm?: { name: string; alt: Copy };
   caption?: Copy;
   entries: Entry[];
   credit?: Copy;
@@ -166,14 +165,7 @@ export const studies: Study[] = [
       { name: "TaskTuning", url: "https://github.com/SamdianJ/TaskTuning" },
     ],
     slug: "newton-tuning",
-    media: "calibration",
-    leadFilm: {
-      name: "rj45-replug-v4",
-      alt: [
-        "Side-by-side views of the Franka Panda and its gripper moving an RJ45 plug between two rack ports.",
-        "左右画面同步显示 Franka Panda 全景与夹爪将 RJ45 插头移至相邻网口的近景。",
-      ],
-    },
+    media: "rj45-replug-v4",
     title: ["Calibration", "仿真标定"],
     method: ["Real2Sim / System identification", "Real2Sim / 系统辨识"],
     intro: [
@@ -185,8 +177,8 @@ export const studies: Study[] = [
       "用实测线缆轨迹、RJ45 插入力和触觉垫压缩位移场约束模型。",
     ],
     alt: [
-      "Close view of a gripper carrying a teal RJ45 cable at a rack of sockets.",
-      "机械夹爪在机柜前持握青色 RJ45 网线插头。",
+      "Side-by-side views of the Franka Panda and its gripper moving an RJ45 plug between two rack ports.",
+      "左右画面同步显示 Franka Panda 全景与夹爪将 RJ45 插头移至相邻网口的近景。",
     ],
     caption: [
       "Successful replug. The Franka Panda presses the latch, withdraws the plug and seats it in the adjacent port. The plug stays in place when the gripper opens and retreats.",
