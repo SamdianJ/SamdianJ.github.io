@@ -171,7 +171,11 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
       </header>
       {s.caption && (
         <figure className={"case-film case-" + s.media}>
-          <Film name={s.media} alt={tr(s.alt, lang)} lang={lang} />
+          <Film
+            name={s.leadFilm?.name ?? s.media}
+            alt={tr(s.leadFilm?.alt ?? s.alt, lang)}
+            lang={lang}
+          />
           <figcaption>{tr(s.caption, lang)}</figcaption>
         </figure>
       )}

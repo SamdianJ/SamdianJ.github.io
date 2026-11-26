@@ -402,6 +402,9 @@ img {
 .case-film .film {
   max-height: 620px;
 }
+.case-calibration .film {
+  aspect-ratio: 8 / 3;
+}
 .case-film video {
   object-position: center;
 }

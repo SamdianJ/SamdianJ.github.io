@@ -18,6 +18,7 @@ export type Study = {
   intro: Copy;
   description: Copy;
   alt: Copy;
+  leadFilm?: { name: string; alt: Copy };
   caption?: Copy;
   entries: Entry[];
   credit?: Copy;
@@ -166,6 +167,13 @@ export const studies: Study[] = [
     ],
     slug: "newton-tuning",
     media: "calibration",
+    leadFilm: {
+      name: "rj45-replug-v4",
+      alt: [
+        "Side-by-side views of the Franka Panda and its gripper moving an RJ45 plug between two rack ports.",
+        "左右画面同步显示 Franka Panda 全景与夹爪将 RJ45 插头移至相邻网口的近景。",
+      ],
+    },
     title: ["Calibration", "仿真标定"],
     method: ["Real2Sim / System identification", "Real2Sim / 系统辨识"],
     intro: [
