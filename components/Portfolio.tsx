@@ -94,45 +94,45 @@ export function Home({ lang }: { lang: Lang }) {
       </section>
       <WorkGrid lang={lang} />
       <section className="shell harness" id="agent-harness" aria-labelledby="harness-title">
-        <div>
-          <p className="meta">
-            {en ? "Other work / Developer tools" : "其他工作 / 开发工具"}
-          </p>
-          <h2 id="harness-title">Agent Harness</h2>
-          <p className="harness-intro">
-            {en
-              ? "I built this workflow while developing the Monolithic solver. If a simulation step fails, I can open the same run record in Claude Code or Codex and pick up the investigation."
-              : "开发 Monolithic 求解器时，我把日常的排查方法做成了工具。遇到仿真步失败，我可以在 Claude Code 或 Codex 中打开同一份运行记录，接着查下去。"}
-          </p>
-          <details className="harness-example">
-            <summary>{en ? "Inspect a line-search failure" : "查看线搜索失败样例"}</summary>
-            <p>
-              {en
-                ? "In the regression fixture, step 2530 reaches Newton iteration 17. The line search tries 24 step lengths on each of eight retries. All 192 trials are rejected, and the solver rolls back the step."
-                : "在回归测试样例中，第 2530 个仿真步进行到第 17 次 Newton 迭代。线搜索重试 8 轮，每轮尝试 24 个步长。192 次尝试均未被接受，求解器回退了这一步。"}
-            </p>
-          </details>
+        <p className="meta">{en ? "Other work / Solver development" : "其他工作 / 求解器研发"}</p>
+        <h2 id="harness-title">Agent Harness</h2>
+        <div className="harness-topics">
+          <div>
+            <h3>{en ? "Agent loops for solver development" : "用 Agent Loop 自动化开发求解器"}</h3>
+            <p>{en
+              ? "For Monolithic, I use an agent loop to edit the solver, run a simulation and test the change. When a step fails, Claude Code or Codex can replay it from a checkpoint, inspect contact forces or Newton residuals, revise the code and rerun the same case."
+              : "开发 Monolithic 时，我用 agent 把修改求解器、运行仿真和回归检查串成循环。如果某一步失败，Claude Code 或 Codex 可以从检查点重放，检查接触力或 Newton 残差，修正代码后重跑同一工况。"}</p>
+            <details className="harness-example">
+              <summary>{en ? "Inspect a failed step" : "查看一个失败步"}</summary>
+              <p>{en
+                ? "In one regression fixture, the solver rolls back step 2530. The trace narrows the search to Newton iteration 17, where the line search rejected all 192 trial steps."
+                : "一个回归样例在第 2530 步发生回退。沿记录追到第 17 次 Newton 迭代，可以看到线搜索尝试了 192 个步长，全部被拒绝。"}</p>
+            </details>
+          </div>
+          <div>
+            <h3>{en ? "Calibration-driven solver design" : "标定驱动的求解器设计"}</h3>
+            <p>{en
+              ? "When I add a material parameter, I also design the experiment that will let me estimate it. For a cable, I fit bending stiffness from its static shape and estimate damping and relaxation from the motion after release. A recording with a plug attached tests whether those parameters transfer to a new load."
+              : "给求解器加入材料参数时，我也设计能测出它的实验。以线缆为例，我用静态弯曲形状拟合弯曲刚度，用松手后的摆动和衰减估计阻尼与松弛参数，再用装上插头的录像检验这组参数能否预测新负载下的运动。"}</p>
+            <Link className="text-link" href={localePath(lang, "/projects/newton-tuning/#measured-cable")}>
+              {en ? "See the cable measurements" : "查看线缆标定实验"}
+            </Link>
+          </div>
+          <div>
+            <h3>Solver Agent Benchmark</h3>
+            <p>{en
+              ? "I’m designing Solver RL Env to compare how different agent workflows handle the same solver task. Each gets the same starting code, time and compute budget. An independent verifier would run each submission on unseen cases and score its physical accuracy, numerical stability and runtime."
+              : "我正在设计 Solver RL Env，用同一道求解器研发题比较不同 agent 工作流。各个 agent 从同一版代码出发，使用相同的时间和算力预算。独立评测器将在隐藏工况上检查提交代码的物理响应、数值稳定性和运行耗时。"}</p>
+            <details className="harness-example">
+              <summary>{en ? "Explore the first proposed tasks" : "查看首批候选题"}</summary>
+              <ul>
+                <li>{en ? "Predict when a block on an incline starts to slide under friction." : "改进接触摩擦模型，预测斜面上的物块何时开始滑动。"}</li>
+                <li>{en ? "Calibrate a cable from static shapes and release trajectories, then predict motion at an unseen cable length." : "联合标定线缆静态形状与释放轨迹，再预测不同线长下的运动。"}</li>
+                <li>{en ? "Keep the residual small when two constraints are nearly redundant." : "改进病态约束的求解，使两条约束几乎重复时的残差仍在容差内。"}</li>
+              </ul>
+            </details>
+          </div>
         </div>
-        <ol className="harness-steps">
-          <li>
-            <h3>{en ? "Plan the change" : "规划改动"}</h3>
-            <p>{en
-              ? "In Claude Code, the solver architect identifies what the change must preserve. The planner then splits the work into pull requests and specifies a test for each."
-              : "在 Claude Code 中，架构助手梳理改动必须保留的求解器特性，规划助手再把工作拆成多个 PR，逐一写明验收条件。"}</p>
-          </li>
-          <li>
-            <h3>{en ? "Reproduce and diagnose" : "复现与诊断"}</h3>
-            <p>{en
-              ? "Claude Code and Codex share three skills. One replays the failing step from a checkpoint. The others trace contacts from detection to force, or inspect Newton iterations and rejected line-search trials."
-              : "Claude Code 与 Codex 共用三项诊断技能。一项从检查点复现失败步，另两项分别追踪接触从检测到受力的过程，以及 Newton 迭代中被拒绝的线搜索步长。"}</p>
-          </li>
-          <li>
-            <h3>{en ? "Verify and hand off" : "验证与交接"}</h3>
-            <p>{en
-              ? "In Claude Code, I run the regression checks and record the commit, verdict and evidence files in the handoff. The next session can verify the result and see what still needs testing."
-              : "我在 Claude Code 中运行回归检查，把提交版本、检查结果和证据文件位置写进交接记录。下次会话可以核对结果，也能看到哪些问题还待验证。"}</p>
-          </li>
-        </ol>
       </section>
     </>
   );

@@ -329,8 +329,7 @@ img {
   margin: 4px 0 6px;
   letter-spacing: -0.035em;
 }
-.card-copy > p:last-child,
-.harness-intro {
+.card-copy > p:last-child {
   color: var(--sub);
   font-size: 1.03rem;
   line-height: 1.6;
@@ -339,44 +338,36 @@ img {
 .harness {
   border-block: 1px solid var(--line);
   padding-block: 36px;
-  display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  gap: clamp(28px, 5vw, 78px);
-  align-items: start;
   margin-bottom: 52px;
 }
 .harness h2 {
-  margin: 8px 0 14px;
+  margin: 8px 0 24px;
 }
-.harness-steps {
-  list-style: decimal-leading-zero;
-  margin: 0;
-  padding-inline-start: 2em;
+.harness-topics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 44px);
 }
-.harness-steps li {
-  padding-inline-start: 0.55em;
-}
-.harness-steps li + li {
+.harness-topics > div {
   border-top: 1px solid var(--line);
-  margin-top: 14px;
   padding-top: 14px;
 }
-.harness-steps li::marker {
-  color: var(--red);
-  font: 0.85rem monospace;
-}
-.harness-steps h3 {
+.harness-topics h3 {
   font-size: 1.12rem;
   font-weight: 600;
 }
-.harness-steps p,
-.harness-example p {
+.harness-topics p,
+.harness-example ul {
   color: var(--sub);
   line-height: 1.6;
-  margin-top: 4px;
+  margin-block: 8px 0;
 }
-.harness-example {
-  margin-top: 18px;
+.harness-example ul {
+  padding-inline-start: 1.2em;
+}
+.harness-example,
+.harness-topics .text-link {
+  margin-top: 12px;
 }
 .harness-example summary {
   width: fit-content;
@@ -696,7 +687,7 @@ img {
   .card-copy {
     padding-top: 12px;
   }
-  .harness,
+  .harness-topics,
   .entry,
   .credit {
     grid-template-columns: 1fr;
@@ -704,7 +695,6 @@ img {
   }
   .harness {
     padding-block: 24px;
-    gap: 23px;
     margin-bottom: 32px;
   }
   .case {
