@@ -169,8 +169,8 @@ export const studies: Study[] = [
     title: ["Calibration", "仿真标定"],
     method: ["Real2Sim / System identification", "Real2Sim / 系统辨识"],
     intro: [
-      "Which measurements constrain a model, and does the fit survive a change of task?",
-      "哪些测量能约束模型参数？换一种负载后，同一组参数还能预测运动吗？",
+      "I matched the successful RJ45 replug trajectory, then tested a familiar failure from the same starting position. On a real socket, pulling without pressing the latch leaves the plug locked in place. The simulation reproduces that failure. Separate physical experiments supply the measurements for insertion force and cable bending.",
+      "我先在仿真中对齐了 RJ45 成功换孔时按压、拔出和重新插入的轨迹，再从同一初态尝试直接拔线。和真实网口一样，不按住弹片，插头就拔不出来。插入时需要多大的力、线缆怎样弯曲，则分别用实物实验标定。",
     ],
     description: [
       "Measured cable motion, RJ45 insertion forces and tactile-pad compression.",
@@ -181,26 +181,49 @@ export const studies: Study[] = [
       "机械夹爪在机柜前持握青色 RJ45 网线插头。",
     ],
     caption: [
-      "Franka moves an RJ45 plug between rack ports in RoboFinals. The insertion-force measurements below come from a separate Piper experiment.",
-      "Franka 在 RoboFinals 机柜场景中拔出插头并换孔。下文的插入力数据来自另一组 Piper 真机实验。",
+      "Successful replug. The Franka Panda presses the latch, withdraws the plug and seats it in the adjacent port. The plug stays in place when the gripper opens and retreats.",
+      "成功换孔。Franka Panda 按住弹片，拔出网线，再插入相邻网口。夹爪张开并撤离后，插头仍扣在目标孔中。",
     ],
     entries: [
       {
-        id: "measured-cable",
-        figure: "release",
-        heading: ["A 17 cm cable in free release", "17 cm 自由段的释放运动"],
+        id: "latch-release",
+        heading: ["What happens if the robot just pulls?", "不按弹片，插头能拔出来吗？"],
         text: [
-          "Static shapes constrained bending stiffness and clamp angle. On the no-plug release recording, changing from viscous bending to a standard linear solid reduced coordinate RMSE from 1.598 to 0.844 mm. With the plug attached, error was still 10.301 mm against a 4 mm limit. The fit did not pass validation across loads.",
-          "先用静态形状约束弯曲刚度和夹持角。对无插头释放记录，引入标准线性固体模型后，坐标 RMSE 从 1.598 降至 0.844 mm。加上插头后仍为 10.301 mm，高于 4 mm 门槛，跨负载验证尚未通过。",
+          "Starting from the same latched position, the gripper can pull on the back of the plug and still leave it locked in the socket. To isolate the latch’s role, I replayed the successful joint commands and disabled only fingertip contact with the latch. In the first 2.15 s the plug moved outward by just 0.17 mm. With contact restored, it travelled 39.86 mm and cleared the socket.",
+          "夹爪抓住线尾直接往外拉，插头仍扣在原孔里。为了单独检验弹片的作用，我重放了成功示范的关节指令，只关闭指尖与弹片的接触。前 2.15 秒内，插头最大外移仅 0.17 mm。允许指尖按住弹片时，插头外移 39.86 mm，顺利出孔。",
         ],
+        film: {
+          name: "rj45-latch",
+          alt: [
+            "Paired Franka simulations showing a plug held by its latch and a plug released by the gripper.",
+            "并排比较 Franka 按住弹片拔出插头，以及弹片仍扣在孔内的仿真回放。",
+          ],
+          caption: [
+            "The final pair uses identical robot commands. The finger presses the latch on the left. Finger contact with the latch is disabled on the right.",
+            "影片最后一组回放使用相同的机器人指令。左侧指尖压住弹片，右侧关闭了指尖与弹片的接触。",
+          ],
+        },
       },
       {
         id: "rj45-insertion",
         figure: "insertion",
-        heading: ["What produces the insertion force?", "插入力从哪里来"],
+        heading: ["Measuring the force to seat a plug", "插入网线需要多大的力？"],
         text: [
-          "Five Piper recordings put peak axial force between 11.03 and 11.59 N. The latch-only simulation peaked near 4.01 N. CAE helped isolate the metal-contact contribution. Adding a depth-dependent load brought the simulated peak to about 11.12 N. Worst peak error across the five development recordings was 4.12%. Independent validation is still open.",
-          "五次 Piper 真机记录的轴向力峰值为 11.03–11.59 N。只建模卡扣时，仿真峰值约为 4.01 N。借助 CAE 区分金属触片的贡献，再加入随插入深度变化的等效载荷，峰值达到约 11.12 N。五次开发记录的最坏峰值误差为 4.12%，仍待独立数据验证。",
+          "In a separate experiment, five insertions on a Piper robot gave peak axial forces of 11.03–11.59 N. Modelling the latch alone gave about 4.01 N. I used CAE to estimate how the metal contacts load the plug as it goes in. With that contribution included, the calibrated plug model peaked at 11.12 N. In the full Franka task, insertion force is still too high in the run checked.",
+          "在独立的 Piper 真机实验中，五次插入测得的轴向力峰值为 11.03–11.59 N。只模拟弹片时，峰值约为 4.01 N。我用 CAE 估计金属触片随插入深度施加的载荷，将它计入后，插头模型的峰值达到 11.12 N。在已核查的 Franka 整机换孔记录中，插入力仍然偏高。",
+        ],
+        reference: {
+          url: "https://samdianj.github.io/TaskTuning/",
+          title: ["TaskTuning · Calibration experiments and measurements", "TaskTuning 标定主页 · 实物实验与测量结果"],
+        },
+      },
+      {
+        id: "measured-cable",
+        figure: "release",
+        heading: ["Cable stiffness and damping", "线缆的弯曲刚度与阻尼"],
+        text: [
+          "I fitted bending stiffness to the resting shapes of a 17 cm cable span, then used video of its motion after release to estimate damping and relaxation. On the bare cable, the refined model reduced coordinate RMSE from 1.598 to 0.844 mm. Attaching a plug raised the error to 10.301 mm, above the 4 mm validation limit.",
+          "我用 17 cm 线缆自由段的静态弯曲形状拟合弯曲刚度，再用松开后摆动、衰减的实拍轨迹估计阻尼和松弛参数。在无插头记录上，改进模型后，跟踪点的坐标均方根误差从 1.598 降到 0.844 mm。装上插头后误差为 10.301 mm，超过 4 mm 的验证门槛。",
         ],
       },
       {
@@ -210,13 +233,6 @@ export const studies: Study[] = [
         text: [
           "I matched the upper and lower pad displacement fields to transient CAE results over 0–80 ms. Relative to the same baseline, the displacement error fell by 42.68% in a single high-resolution run and by 38.79% at the median of three lower-cost runs. Normal force was checked separately and retained a residual on each pad.",
           "在 0–80 ms 内逐帧对照上下垫的位移场与瞬态 CAE 结果。相对同一基线，高精度配置的单次位移误差下降 42.68%，展示配置三次运行的中位数下降 38.79%。另行检查法向力时，两侧触觉垫仍有偏差。",
-        ],
-      },
-      {
-        heading: ["From fitting to a robot task", "从拟合到机器人任务"],
-        text: [
-          "Newton Calibration and TaskTuning connect evidence, parameter search, numerical refinement and held-out evaluation. In a separate Franka benchmark, a 64-segment cable links the robot’s actions to a full unplug-and-reinsert task. Pressing the latch, withdrawing cleanly and leaving the plug seated are scored separately.",
-          "Newton Calibration 与 TaskTuning 串联测量证据、参数搜索、数值加密和留出验证。另一组 Franka 实验使用 64 段线缆完成按压、拔出和换孔，并分别检查弹片解锁、松爪后插头就位和机械臂退出线圈。",
         ],
       },
     ],
