@@ -25,11 +25,35 @@ export type Study = {
     heading: Copy;
     films: { name: string; title: Copy; caption: Copy }[];
   }[];
+  hands?: { name: Copy; text: Copy; figures?: (keyof typeof figures)[] }[];
   credit?: Copy;
   sources?: { url: string; name: string }[];
 };
 
 export const figures = {
+  hydroComparison: {
+    file: "hydro-tactile-comparison.png",
+    width: 1280,
+    height: 903,
+    alt: [
+      "TacSL and hydroelastic maps of nut contact, including normal and shear fields, depth and rendered RGB.",
+      "螺母接触的 TacSL 与水弹性读出对照，包含法向与剪切分布、深度和合成 RGB。",
+    ],
+    caption: [
+      "The first column reports TacSL normal force in N. The next three show hydroelastic pressure in Pa for the comparison, static and moving cases. The second row shows shear force in N. The bottom row pairs depth with synthetic RGB for each method.",
+      "第一列是 TacSL 法向力（N），右侧三列是对照、静止和运动工况的水弹性压力（Pa），应按各自色标读图。第二行是剪切力（N），底行并列展示两种方法的深度与合成 RGB。",
+    ],
+  },
+  frankaT: {
+    file: "franka-embossed-t.jpg", width: 320, height: 320,
+    alt: ["Franka fingertips pressing an embossed T, with a T on each pressure map.", "Franka 两指按压凸起的 T 形，两张压力图均出现 T 形轮廓。"],
+    caption: ["Raised T · pressure on the ridge.", "凸起的 T 形，压力集中在凸棱上。"],
+  },
+  frankaO: {
+    file: "franka-recessed-o.jpg", width: 320, height: 320,
+    alt: ["A recessed O leaves a gap in each fingertip pressure map.", "两侧指尖的压力图上都能辨认出凹入 O 形留下的缺口。"],
+    caption: ["Recessed O · the groove leaves a low-pressure outline.", "凹入的 O 形，沟槽在压力图上留下一圈低压轮廓。"],
+  },
   release: {
     file: "cable-release-fit.webp",
     width: 1920,
@@ -246,45 +270,86 @@ export const studies: Study[] = [
     slug: "tactile-sensing",
     media: "tactile",
     title: ["Tactile sensing", "触觉仿真"],
-    method: ["Deformable pads / Force maps", "软垫形变 / 力图"],
+    method: ["Hydroelastic contact / Fingertip sensing", "水弹性接触 / 指尖读出"],
     intro: [
-      "What can a simulated fingertip tell us about a contact we cannot see?",
-      "怎样从指尖形变读出被夹爪遮住的接触？",
+      "I build tactile sensors in Newton that read the hydroelastic contact surface. A fingertip can tell where an object presses, how the load spreads and in which direction friction pulls.",
+      "我在 Newton 中用水弹性接触（hydroelastic contact）构建触觉传感器。即使物体被手指遮住，也能从指尖读出它压在哪里、载荷怎样分布，以及摩擦力朝哪个方向。",
     ],
     description: [
-      "From deforming gel pads to synchronous force maps across five fingertips.",
-      "从凝胶垫的接触形变，到灵巧手五指同步的法向力图。",
+      "Hydroelastic pressure and shear maps, optical tactile images and five-finger force readout.",
+      "从水弹性接触的压力与剪切力图，到光学触觉图像和五指同步测力。",
     ],
     alt: [
       "Tesollo robotic fingers in contact with a yellow cube.",
       "Tesollo 五指接触黄色方块。",
     ],
     caption: [
-      "Tesollo hand with DEX-01 fingertips. The cube is kinematically constrained during this recording. The five panels show simultaneous normal-force maps.",
-      "Tesollo 灵巧手搭载 DEX-01 指尖。录制时方块受运动学约束，五个面板同步显示各指的法向力。",
+      "Tesollo DG-5F closing around a kinematically constrained cube. This RoboFinals demo uses DEX-01 fingertips and shows the five normal-force maps side by side.",
+      "Tesollo DG-5F 五指合拢接触方块。这个 RoboFinals 案例使用 DEX-01 指尖，五幅图同步显示各指的法向力。录制时方块受运动学约束。",
     ],
     entries: [
       {
-        heading: ["Deformation as a sensor signal", "将形变转成触觉信号"],
+        id: "hydro-contact",
+        heading: ["From contact surface to force map", "从接触面到指尖力图"],
         text: [
-          "I started with single- and dual-pad contacts in Genesis and UIPC. In the Newton implementation, MuJoCo advances the rigid robot while a local VBD world deforms the pads. The gripper gap and object pose connect the two worlds. The sensor reads out depth, tactile RGB and marker displacement.",
-          "我先在 Genesis 和 UIPC 中搭建单垫、双垫接触。在 Newton 实现里，MuJoCo 推进刚体机器人，VBD 在局部坐标系推进软垫。两者交换夹爪开合距离和物体相对位姿，输出深度、触觉 RGB 和标记点位移。",
+          "Newton represents the contact patch as small faces, each with an area, a normal and a pressure. My SensorTactile implementation projects those faces onto a grid attached to the fingertip. Each sensing element collects the normal load over its share of the patch. Dividing by the element area gives pressure in pascals. An optional hybrid mode uses this footprint to distribute the solver’s normal and tangential forces across the grid, preserving the total load.",
+          "Newton 把接触区域表示成一组三角面，每个面都有面积、法向和压力。我实现的 SensorTactile 读取归并前的面片，把它们投影到固定在指尖的网格上。每个感测单元累加落在其中的法向载荷，再除以单元面积，得到压力（Pa）。还可以保留这张图的分布，用同一步求解得到的法向与切向合力分配各格读数，使整张图的合力与求解器一致。",
         ],
       },
       {
-        figure: "fingers",
-        heading: ["One hand, five force maps", "五指独立加载与卸载"],
+        id: "hydro-readout",
+        figure: "hydroComparison",
+        heading: ["Reading a nut’s imprint", "读出螺母的接触印迹"],
         text: [
-          "I integrated the DEX-01 fingertip model with RoboFinals and checked each Tesollo finger independently. A simulation fixture applied 0.981 N. The settled readout was 0.98112 N and returned to zero after release. This checks the force readout under a known load. Hardware accuracy needs a separate measurement.",
-          "我把 DEX-01 指尖模型接入 RoboFinals，对 Tesollo 五指逐一加载和卸载。仿真夹具的已知载荷为 0.981 N，稳态读数为 0.98112 N，释放后归零。这项测试检验了读出链路。硬件精度还需要单独实测。",
+          "In this Isaac Lab experiment, a nut presses into a simulated pad. The pressure field shows where its rim bears on the pad, while the shear field changes when the surfaces move relative to one another. A separate rendering step turns the depth image into tactile RGB. In the sequence, the ring appears, fades and returns.",
+          "在这组 Isaac Lab 实验中，螺母压上指垫。压力图标出边缘承载的位置，剪切力图显示接触面相对运动时的切向响应。视觉读出再将深度图渲染成触觉 RGB。短片中可以看到环形印迹出现、变浅，再次显现。",
+        ],
+        film: {
+          name: "hydro-tactile-rgb",
+          alt: ["A ring-shaped contact imprint appears and fades in a synthetic tactile image.", "合成触觉图像中，环形接触印迹逐渐显现并变浅。"],
+          caption: ["Hydroelastic tactile RGB over 24 simulation steps.", "水弹性触觉 RGB，连续 24 个仿真步。"],
+        },
+      },
+    ],
+    galleries: [
+      {
+        id: "gelpad-demos",
+        heading: ["Deformable pad experiments", "凝胶指垫实验"],
+        films: [
+          {
+            name: "sphere-pad-readout",
+            title: ["Two pads grasp a sphere", "双指垫夹球"],
+            caption: ["Synchronized indentation depth, false color and marker displacement from two simulated pads. At 4.17 s their peak indentations are 0.903 and 0.898 mm.", "左右两垫同步显示压入深度、伪彩色和标记点位移。4.17 秒时，两侧最大压深分别为 0.903 和 0.898 mm。"],
+          },
+          {
+            name: "franka-uipc-pads",
+            title: ["Franka with UIPC soft pads", "Franka 双指软垫"],
+            caption: ["As the gripper closes on the block, the two UIPC pad images and marker grids update alongside the robot view.", "夹爪合拢接触方块时，两侧 UIPC 软垫的触觉图和标记点位移随动作更新。"],
+          },
         ],
       },
+    ],
+    hands: [
       {
-        heading: ["Tactile input for grasping", "抓取任务中的触觉观测"],
+        name: ["Franka · two hydroelastic fingertips", "Franka · 双指水弹性触觉"],
+        text: ["Two fingertip pads grasp patterned faces of a guided block. The pressure maps distinguish a raised T from a recessed O on both sides.", "两块指垫夹住带导向约束的方块。换用凸起 T 形或凹入 O 形表面，两侧压力图都能分辨出对应的轮廓。"],
+        figures: ["frankaT", "frankaO"],
+      },
+      {
+        name: ["Tesollo DG-5F · five DEX-01 fingertips", "Tesollo DG-5F · 五指 DEX-01"],
         text: [
-          "An Isaac Lab replay follows a Piper gripper picking a cork stopper. A separate hydroelastic grasp environment combines 37 robot-state values with two 8 × 8 × 3 contact grids. The full observation has 421 values.",
-          "Isaac Lab 单环境回放记录 Piper 抓取软木塞时的软垫响应。另一套水弹性接触抓取环境把 37 维刚体状态与两侧 8 × 8 × 3 接触网格拼接，策略观测共 421 维。",
+          "Each fingertip supplies its own 32 × 32 normal-force map in the cube demo above. In a separate simulated load test, a 0.981 N load produced a settled reading of 0.98112 N and the reading returned to zero on release.",
+          "上方抓箱子案例中，每根手指独立输出一张 32 × 32 法向力图。另一次仿真夹具验证施加了 0.981 N 的已知载荷，稳态读数为 0.98112 N，卸载后归零。",
         ],
+        figures: ["fingers"],
+      },
+      {
+        name: ["Piper · two tactile grids", "Piper · 双侧触觉网格"],
+        text: ["In the Isaac Lab cork-stopper task, each jaw contributes an 8 × 8 × 3 hydroelastic contact grid. The task combines both grids with 37 state values into a 421-value policy observation.", "在 Isaac Lab 的软木塞抓取任务中，两侧夹爪各输出一张 8 × 8 × 3 水弹性接触网格，与 37 维状态合成 421 维策略观测。"],
+      },
+      {
+        name: ["Wuji · optical fingertip configuration", "Wuji · 双手光学指尖配置"],
+        text: ["The G1–Wuji teleoperation setup defines a GelSight Mini mount on each of the five fingertips of each hand. Each simulated sensor has its own frame output for recording.", "G1–Wuji 遥操作配置在左右手各五根指尖上定义了 GelSight Mini 的安装位置，每个模拟传感器都有独立的图像记录通道。"],
       },
     ],
     credit: [

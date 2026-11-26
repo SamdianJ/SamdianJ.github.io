@@ -227,6 +227,24 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
           </div>
         </section>
       ))}
+      {s.hands && (
+        <section className="study-gallery" id="hands">
+          <h2>{en ? "Hands and grippers" : "已接入的手与夹爪"}</h2>
+          <div className="tactile-hands">
+            {s.hands.map((hand) => (
+              <div key={hand.name[0]}>
+                <h3>{tr(hand.name, lang)}</h3>
+                <p>{tr(hand.text, lang)}</p>
+                {hand.figures && (
+                  <div className="hand-figures">
+                    {hand.figures.map((name) => <StudyFigure key={name} name={name} lang={lang} />)}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       {s.sources && (
         <aside className="credit">
           <strong>{en ? "Code and examples" : "代码与案例"}</strong>

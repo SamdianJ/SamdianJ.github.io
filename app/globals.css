@@ -513,6 +513,40 @@ img {
 .gallery-grid .film video {
   object-fit: contain;
 }
+#hydro-readout {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas: "heading heading" "copy film";
+}
+#hydro-readout .demo-film {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 240px);
+}
+#hydro-readout .film {
+  aspect-ratio: 3 / 4;
+}
+.tactile-hands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+.tactile-hands h3 {
+  font: 400 clamp(1.5rem, 2.3vw, 2rem)/1.25 var(--display);
+  margin-bottom: 8px;
+}
+.tactile-hands p {
+  line-height: 1.65;
+  color: var(--sub);
+}
+.hand-figures {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+.hand-figures .plot {
+  flex: 1;
+  min-width: 0;
+}
 #modules .film video {
   background: white;
 }
@@ -703,6 +737,13 @@ img {
   .demo-entry {
     grid-template-areas: "heading" "copy" "film";
     grid-template-rows: auto;
+  }
+  #hydro-readout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "heading" "copy" "film";
+  }
+  .tactile-hands {
+    grid-template-columns: 1fr;
   }
   .case-film {
     margin: 24px 0;
