@@ -127,6 +127,7 @@ img {
   padding-block: clamp(38px, 4.2vw, 70px) clamp(35px, 4.8vw, 76px);
 }
 .hero-copy {
+  container-type: inline-size;
   padding-bottom: 16px;
 }
 .byline,
@@ -154,13 +155,31 @@ img {
   border-left: 1px solid var(--line);
 }
 .hero h1 {
-  margin: 22px 0 23px;
-  font: 400 clamp(5rem, 7.8vw, 7.65rem)/0.88 var(--display);
+  margin: 22px 0 5px;
+  font: 400 min(19cqi, 6.45rem)/0.95 var(--display);
   letter-spacing: -0.045em;
 }
 .hero h1 em {
+  display: block;
+  margin-top: 0.2em;
   color: var(--red);
+  font-size: min(9.6cqi, 3.1rem);
   font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.hero-role {
+  margin-bottom: 18px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.hero-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 25px;
 }
 .lede {
   font-size: clamp(1rem, 1.15vw, 1.2rem);
@@ -177,7 +196,6 @@ img {
   border-radius: 3px;
   font-size: 0.93rem;
   font-weight: 540;
-  margin-top: 25px;
   padding: 11px 19px;
 }
 .button:hover {
@@ -624,13 +642,9 @@ img {
   font-size: 0.85rem;
   color: var(--sub);
 }
-:lang(zh-Hans) .hero h1 {
-  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
-  font-size: clamp(3.6rem, 5.4vw, 5.7rem);
-  letter-spacing: -0.075em;
-  line-height: 1.17;
-}
 :lang(zh-Hans) .hero h1 em {
+  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  line-height: 1.17;
   font-style: normal;
 }
 :lang(zh-Hans) .entry h2,
@@ -643,9 +657,6 @@ img {
   }
   .hero {
     gap: 25px;
-  }
-  .hero h1 {
-    font-size: clamp(4.7rem, 8.4vw, 6rem);
   }
   .work-grid {
     gap: 34px 20px;
@@ -696,13 +707,12 @@ img {
     font-size: 0.82rem;
   }
   .hero h1 {
-    font-size: clamp(4.45rem, 14vw, 6.2rem);
-    margin: 16px 0;
+    margin-top: 16px;
   }
   .lede {
     max-width: 44ch;
   }
-  .button {
+  .hero-links {
     margin-top: 18px;
   }
   .hero-film {
@@ -772,9 +782,6 @@ img {
   }
   .about {
     min-height: 56vh;
-  }
-  :lang(zh-Hans) .hero h1 {
-    font-size: 3.9rem;
   }
 }
 @media (max-width: 380px) {

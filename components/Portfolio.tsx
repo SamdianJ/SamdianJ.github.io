@@ -48,28 +48,22 @@ export function Home({ lang }: { lang: Lang }) {
             </span>
           </p>
           <h1>
-            {en ? (
-              <>
-                Physics for
-                <br />
-                <em>robotics.</em>
-              </>
-            ) : (
-              <>
-                机器人
-                <br />
-                <em>物理仿真</em>
-              </>
-            )}
+            Lightwheel <em>{en ? "Lead of Simulation Solvers" : "资产物理引擎工程师"}</em>
           </h1>
+          <p className="hero-role" lang="en">
+            {en ? "Asset Physics Engine Engineer" : "Lead of Simulation Solvers"}
+          </p>
           <p className="lede">
             {en
-              ? "I build numerical solvers for cables, soft materials and robot contact. I compare their predictions with measured motion and force."
-              : "我为线缆、软材料和机器人接触开发数值求解器，用实测运动和力检验它们的预测。"}
+              ? "I lead development of cable and soft-body solvers that simulate how a cable bends during routing and how a bottle deforms in a robot’s grasp. I also build tactile fingertip models and calibrate simulations against measured cable motion and RJ45 insertion forces."
+              : "我负责线缆与软体求解器的开发，模拟机器人理线时线缆的弯曲，以及抓握时柔性瓶身的形变。我也开发指尖触觉传感器模型，用实测的线缆轨迹和 RJ45 插入力标定仿真。"}
           </p>
-          <a className="button" href="#work">
-            {en ? "Explore the work" : "查看研究项目"}
-          </a>
+          <div className="hero-links">
+            <a className="button" href="#work">
+              {en ? "Explore the work" : "查看研究项目"}
+            </a>
+            <a className="text-link" href="https://www.linkedin.com/in/jiangyuting/">LinkedIn</a>
+          </div>
         </div>
         <figure className="hero-figure">
           <Film
