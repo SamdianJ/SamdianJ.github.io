@@ -165,7 +165,7 @@ export const studies: Study[] = [
       { name: "TaskTuning", url: "https://github.com/SamdianJ/TaskTuning" },
     ],
     slug: "newton-tuning",
-    media: "rj45-replug-v4",
+    media: "tasktuning-demo-v6",
     title: ["Calibration", "仿真标定"],
     method: ["Real2Sim / System identification", "Real2Sim / 系统辨识"],
     intro: [
@@ -177,12 +177,12 @@ export const studies: Study[] = [
       "用实测线缆轨迹、RJ45 插入力和触觉垫压缩位移场约束模型。",
     ],
     alt: [
-      "Side-by-side views of the Franka Panda and its gripper moving an RJ45 plug between two rack ports.",
-      "左右画面同步显示 Franka Panda 全景与夹爪将 RJ45 插头移至相邻网口的近景。",
+      "An RJ45 plug at a network port, shown side by side in a real recording and in Newton.",
+      "RJ45 插头与网口的近景，左侧为实拍，右侧为 Newton 仿真。",
     ],
     caption: [
-      "Successful replug. The Franka Panda presses the latch, withdraws the plug and seats it in the adjacent port. The plug stays in place when the gripper opens and retreats.",
-      "成功换孔。Franka Panda 按住弹片，拔出网线，再插入相邻网口。夹爪张开并撤离后，插头仍扣在目标孔中。",
+      "TaskTuning’s full demo compares the real RJ45 task with its Newton reconstruction and shows how measurements and Ansys Motion simulations inform the insertion-force model.",
+      "TaskTuning 完整演示将 RJ45 操作的实拍画面与 Newton 仿真并排对照，并展示如何用实测数据和 Ansys Motion 仿真标定插入力。",
     ],
     entries: [
       {
