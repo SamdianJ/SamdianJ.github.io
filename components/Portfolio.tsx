@@ -93,40 +93,46 @@ export function Home({ lang }: { lang: Lang }) {
         </figure>
       </section>
       <WorkGrid lang={lang} />
-      <section className="shell measurement">
-        <Link
-          className="measure-image"
-          href={localePath(lang, "/projects/newton-tuning/#measured-cable")}
-        >
-          <img
-            src={mediaPath("cable-release-fit.webp")}
-            loading="lazy"
-            alt={
-              en
-                ? "Measured and simulated cable position during release."
-                : "释放过程中线缆垂向位置的实测与模拟曲线。"
-            }
-            width="1920"
-            height="960"
-          />
-        </Link>
+      <section className="shell harness" id="agent-harness" aria-labelledby="harness-title">
         <div>
           <p className="meta">
-            {en ? "Calibration / Measured motion" : "标定 / 实测运动"}
+            {en ? "Other work / Developer tools" : "其他工作 / 开发工具"}
           </p>
-          <h2>{en ? "A cable in free release" : "线缆自由释放"}</h2>
-          <p>
+          <h2 id="harness-title">Agent Harness</h2>
+          <p className="harness-intro">
             {en
-              ? "A 17 cm free span, a video recording and two bending models. On the no-plug recording, coordinate error fell from 1.598 to 0.844 mm. Adding the plug exposed the remaining mismatch."
-              : "17 cm 的自由段，一次释放录像，两种弯曲模型。无插头记录的坐标误差从 1.598 降至 0.844 mm。装上插头后，模型仍有明显偏差。"}
+              ? "I built this workflow while developing the Monolithic solver. If a simulation step fails, I can open the same run record in Claude Code or Codex and pick up the investigation."
+              : "开发 Monolithic 求解器时，我把日常的排查方法做成了工具。遇到仿真步失败，我可以在 Claude Code 或 Codex 中打开同一份运行记录，接着查下去。"}
           </p>
-          <Link
-            className="text-link"
-            href={localePath(lang, "/projects/newton-tuning/#measured-cable")}
-          >
-            {en ? "Read the experiment" : "阅读实验记录"}
-          </Link>
+          <details className="harness-example">
+            <summary>{en ? "Inspect a line-search failure" : "查看线搜索失败样例"}</summary>
+            <p>
+              {en
+                ? "In the regression fixture, step 2530 reaches Newton iteration 17. The line search tries 24 step lengths on each of eight retries. All 192 trials are rejected, and the solver rolls back the step."
+                : "在回归测试样例中，第 2530 个仿真步进行到第 17 次 Newton 迭代。线搜索重试 8 轮，每轮尝试 24 个步长。192 次尝试均未被接受，求解器回退了这一步。"}
+            </p>
+          </details>
         </div>
+        <ol className="harness-steps">
+          <li>
+            <h3>{en ? "Plan the change" : "规划改动"}</h3>
+            <p>{en
+              ? "In Claude Code, the solver architect identifies what the change must preserve. The planner then splits the work into pull requests and specifies a test for each."
+              : "在 Claude Code 中，架构助手梳理改动必须保留的求解器特性，规划助手再把工作拆成多个 PR，逐一写明验收条件。"}</p>
+          </li>
+          <li>
+            <h3>{en ? "Reproduce and diagnose" : "复现与诊断"}</h3>
+            <p>{en
+              ? "Claude Code and Codex share three skills. One replays the failing step from a checkpoint. The others trace contacts from detection to force, or inspect Newton iterations and rejected line-search trials."
+              : "Claude Code 与 Codex 共用三项诊断技能。一项从检查点复现失败步，另两项分别追踪接触从检测到受力的过程，以及 Newton 迭代中被拒绝的线搜索步长。"}</p>
+          </li>
+          <li>
+            <h3>{en ? "Verify and hand off" : "验证与交接"}</h3>
+            <p>{en
+              ? "In Claude Code, I run the regression checks and record the commit, verdict and evidence files in the handoff. The next session can verify the result and see what still needs testing."
+              : "我在 Claude Code 中运行回归检查，把提交版本、检查结果和证据文件位置写进交接记录。下次会话可以核对结果，也能看到哪些问题还待验证。"}</p>
+          </li>
+        </ol>
       </section>
     </>
   );
