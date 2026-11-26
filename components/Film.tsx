@@ -6,12 +6,10 @@ export default function Film({
   name,
   alt,
   lang,
-  hero = false,
 }: {
   name: string;
   alt: string;
   lang: Lang;
-  hero?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
@@ -30,11 +28,7 @@ export default function Film({
     }
   }
   return (
-    <div
-      className={
-        "film" + (hero ? " hero-film" : "") + (started ? " started" : "")
-      }
-    >
+    <div className={started ? "film started" : "film"}>
       <video
         ref={video}
         playsInline
@@ -56,7 +50,6 @@ export default function Film({
         >
           <i aria-hidden="true" />
           <span>{en ? "Play film" : "播放影片"}</span>
-          {hero && <small>0:07</small>}
         </button>
       )}
       {failed && (

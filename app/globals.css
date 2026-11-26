@@ -147,32 +147,20 @@ img {
   height: 2px;
   background: var(--red);
 }
-.byline span {
-  color: var(--sub);
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
-}
 .hero h1 {
   margin: 22px 0 5px;
   font: 400 min(19cqi, 6.45rem)/0.95 var(--display);
   letter-spacing: -0.045em;
 }
-.hero h1 em {
-  display: block;
-  margin-top: 0.2em;
-  color: var(--red);
-  font-size: min(9.6cqi, 3.1rem);
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
 .hero-role {
-  margin-bottom: 18px;
+  margin: 14px 0 18px;
   color: var(--ink);
-  font-weight: 550;
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  line-height: 1.5;
+}
+.hero-role strong {
+  display: inline-block;
+  font-weight: 700;
 }
 .hero-links {
   display: flex;
@@ -219,12 +207,6 @@ img {
 .film:not(.started) video {
   object-fit: cover;
 }
-.hero-film {
-  aspect-ratio: 1.55;
-}
-.hero-film video {
-  object-position: center;
-}
 .play,
 .film-fallback {
   position: absolute;
@@ -252,29 +234,18 @@ img {
   border-width: 5px 0 5px 8px;
   border-color: transparent transparent transparent white;
 }
-.play small {
-  padding-left: 9px;
-  border-left: 1px solid #9da49f;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
+.signature {
+  margin: 18px 0 0;
+  border-left: 2px solid var(--red);
+  padding-left: 14px;
+  font-family: var(--display);
+  line-height: 1.5;
 }
-.hero-figure figcaption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 10px;
-  font-size: 0.84rem;
-}
-.hero-figure figcaption a {
-  color: var(--sub);
-  font-size: 0.79rem;
-}
-.hero-figure figcaption a:hover {
-  text-decoration: underline;
-}
-.figure-title {
-  font-weight: 560;
+.hero-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
 }
 .work {
   border-top: 1px solid var(--ink);
@@ -647,10 +618,9 @@ img {
   font-size: 0.85rem;
   color: var(--sub);
 }
-:lang(zh-Hans) .hero h1 em {
+:lang(zh-Hans) .hero h1 {
   font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
   line-height: 1.17;
-  font-style: normal;
 }
 :lang(zh-Hans) .entry h2,
 :lang(zh-Hans) .card-copy h3 {
@@ -665,9 +635,6 @@ img {
   }
   .work-grid {
     gap: 34px 20px;
-  }
-  .hero-film {
-    aspect-ratio: 1.37;
   }
   .hero-copy {
     padding: 0;
@@ -719,9 +686,6 @@ img {
   }
   .hero-links {
     margin-top: 18px;
-  }
-  .hero-film {
-    aspect-ratio: 1.59;
   }
   .work {
     padding-block: 20px 38px;

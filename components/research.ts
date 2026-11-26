@@ -16,6 +16,7 @@ export type Study = {
   title: Copy;
   method: Copy;
   intro: Copy;
+  introLinks?: { url: string; title: Copy }[];
   description: Copy;
   alt: Copy;
   caption?: Copy;
@@ -63,8 +64,8 @@ export const figures = {
       "距夹持端 150 mm 处的实测点与 SLS 拟合轨迹。",
     ],
     caption: [
-      "Vertical position 150 mm from the clamp. The chart shows all 31 samples. The fit excludes the first three frames and the reported coordinate RMSE covers all tracked positions.",
-      "距夹持端 150 mm 处的垂向坐标，共 31 个采样点。评分排除前三帧。正文中的坐标 RMSE 汇总全部跟踪点。",
+      "Vertical position 150 mm from the clamp. The chart shows all 31 samples. The fit excludes the first three frames.",
+      "距夹持端 150 mm 处的垂向坐标，共 31 个采样点。评分排除前三帧。",
     ],
   },
   insertion: {
@@ -78,19 +79,6 @@ export const figures = {
     caption: [
       "Five development recordings are shown in gray and the simulated total force in blue. In the upper panel, the dashed and dotted lines separate the contact reaction from the added load.",
       "灰线为五次开发记录，蓝线为仿真总反力。上图还用虚线和点线分别表示接触反力与等效载荷。",
-    ],
-  },
-  pad: {
-    file: "pad-displacement.webp",
-    width: 1495,
-    height: 845,
-    alt: [
-      "Upper pad displacement magnitude at 70 ms.",
-      "70 ms 时上垫节点的位移幅值。",
-    ],
-    caption: [
-      "Upper-pad displacement magnitude at 70 ms in the high-resolution VBD run.",
-      "高精度 VBD 压缩实验中，上触觉垫在 70 ms 时的位移幅值。",
     ],
   },
   fingers: {
@@ -113,26 +101,26 @@ export const studies: Study[] = [
     slug: "cable-rod-simulation",
     media: "direct-demo",
     title: ["Cable dynamics", "线缆动力学"],
-    method: ["Newton / MuJoCo", "Newton / MuJoCo"],
+    method: ["Cable Solver / DLO", "Cable Solver / DLO"],
     intro: [
-      "Two projects explore how cables move when a robot grasps a plug, lifts a lead or guides a harness through several points of contact.",
-      "机械臂抓起插头、提起线缆或整理线束时，线缆会怎样弯曲，又会在哪里发生接触？这两个项目分别在 Newton 和 MuJoCo 中展示了这些操作。",
+      "Cable simulation is a challenge in robotic manipulation. I developed two approaches: a direct solver for XPBD/PD constraints in Newton and a discrete elastic rod (DER) plugin for MuJoCo.",
+      "线缆仿真是机器人操作中的一个难点。我开发了两种求解方法，一种在 Newton 中直接求解 XPBD/PD 约束，另一种将离散弹性杆（DER）模型实现为 MuJoCo 插件。",
     ],
     description: [
-      "A high-performance cable solver for Newton and an earlier MuJoCo prototype for manipulating flexible leads.",
-      "面向线缆与分支线束的 Newton 高性能求解器，以及用于带线插头操作的早期 MuJoCo 原型。",
+      "A high-performance Newton solver for cables and branched harnesses, and a MuJoCo plugin based on discrete elastic rods.",
+      "面向线缆与分支线束的 Newton 高性能求解器，以及基于离散弹性杆（DER）模型的 MuJoCo 插件。",
     ],
     alt: [
-      "A robot gripper beside blue cables routed through fixtures on a workbench.",
-      "机械臂夹爪位于理线台上方，蓝色线缆穿过多个固定件。",
+      "Real-time cable simulation of a factory routing task.",
+      "基于真实工厂任务的实时线缆仿真。",
     ],
     entries: [
       {
         id: "direct-solver",
         heading: ["Newton Cable Direct Solver", "Newton Direct Solver"],
         text: [
-          "My main cable solver handles single cables and branched harnesses in Newton. It supports bending, twisting, self-contact and contact with rigid objects, so a robot can guide a cable through fixtures while other segments remain in contact.",
-          "这是我在线缆仿真上的主要工作。它能模拟单根线缆和分支线束的弯曲、扭转、自接触，以及线缆与夹具的接触，可用于机械臂牵引线缆、绕过固定件和多点理线。",
+          "My main cable solver models bending, twist and self-contact in branched harnesses, as well as contact with grippers and dexterous hands. In these cases, the direct solver improves accuracy and real-time performance over XPBD/VBD.",
+          "这是我在线缆仿真上的主要工作。它能模拟分支线束的弯曲、扭转和自接触，也能处理线束与夹爪或灵巧手的接触。相比 XPBD/VBD，直接求解器在这些工况下有更高的精度和更好的实时性能。",
         ],
         reference: {
           url: "https://github.com/SamdianJ/DLO/tree/main/direct",
@@ -157,8 +145,8 @@ export const studies: Study[] = [
         id: "mujoco-der",
         heading: ["MuJoCo Cable · DER prototype", "MuJoCo Cable · DER 原型"],
         text: [
-          "I used this earlier MuJoCo prototype to simulate how a cable bends and twists as a robot moves its plug. In the demo, a gripper lifts the plug from the floor and the trailing cable changes shape as it is pulled.",
-          "这项早期 MuJoCo 原型用来模拟带线插头操作中的弯曲和扭转。片中夹爪从地面提起插头，拖在后方的线缆随牵引改变形状。",
+          "This MuJoCo plugin models bending and twisting of one-dimensional flex elements using DER. In the prototype comparisons it was more accurate and efficient than the official plugin available at the time.",
+          "这个 MuJoCo 插件基于 DER 模型，模拟一维 flex 的弯曲和扭转。在原型开发时的对照中，它比当时的官方插件更准确、更高效。",
         ],
         reference: {
           url: "https://github.com/SamdianJ/DLO/tree/main/mujoco_der",
@@ -195,19 +183,23 @@ export const studies: Study[] = [
     ],
     slug: "newton-tuning",
     media: "tasktuning-demo-v6",
+    introLinks: [
+      { url: "https://samdianj.github.io/TaskTuning/", title: ["TaskTuning project", "TaskTuning 项目主页"] },
+      { url: "https://lnkd.in/p/g9uYSUkQ", title: ["Project on LinkedIn", "LinkedIn 项目介绍"] },
+    ],
     title: ["Calibration", "仿真标定"],
     method: ["Real2Sim / System identification", "Real2Sim / 系统辨识"],
     intro: [
-      "I matched the successful RJ45 replug trajectory, then tested a familiar failure from the same starting position. On a real socket, pulling without pressing the latch leaves the plug locked in place. The simulation reproduces that failure. Separate physical experiments supply the measurements for insertion force and cable bending.",
-      "我先在仿真中对齐了 RJ45 成功换孔时按压、拔出和重新插入的轨迹，再从同一初态尝试直接拔线。和真实网口一样，不按住弹片，插头就拔不出来。插入时需要多大的力、线缆怎样弯曲，则分别用实物实验标定。",
+      "In collaboration with Ansys, I use physical measurements and CAE data to calibrate the RoboFinals RJ45 replug task.",
+      "我与 Ansys 合作，结合实物测量和 CAE 数据，标定 RoboFinals 的 RJ45 插拔任务。",
     ],
     description: [
-      "Measured cable motion, RJ45 insertion forces and tactile-pad compression.",
-      "用实测线缆轨迹、RJ45 插入力和触觉垫压缩位移场约束模型。",
+      "Designing experiments and using physical measurements to calibrate simulation parameters.",
+      "基于真实物理证据的仿真参数标定及实验设计。",
     ],
     alt: [
-      "An RJ45 plug at a network port, shown side by side in a real recording and in Newton.",
-      "RJ45 插头与网口的近景，左侧为实拍，右侧为 Newton 仿真。",
+      "A real cable replug task shown alongside its simulated counterpart.",
+      "在真实的线缆插拔任务中对齐仿真和真实。",
     ],
     caption: [
       "TaskTuning’s full demo compares the real RJ45 task with its Newton reconstruction and shows how measurements and Ansys Motion simulations inform the insertion-force model.",
@@ -216,10 +208,10 @@ export const studies: Study[] = [
     entries: [
       {
         id: "latch-release",
-        heading: ["What happens if the robot just pulls?", "不按弹片，插头能拔出来吗？"],
+        heading: ["Reproducing successful replug trajectories and real failure modes", "不只是真实的成功，更有真实的失败"],
         text: [
-          "Starting from the same latched position, the gripper can pull on the back of the plug and still leave it locked in the socket. To isolate the latch’s role, I replayed the successful joint commands and disabled only fingertip contact with the latch. In the first 2.15 s the plug moved outward by just 0.17 mm. With contact restored, it travelled 39.86 mm and cleared the socket.",
-          "夹爪抓住线尾直接往外拉，插头仍扣在原孔里。为了单独检验弹片的作用，我重放了成功示范的关节指令，只关闭指尖与弹片的接触。前 2.15 秒内，插头最大外移仅 0.17 mm。允许指尖按住弹片时，插头外移 39.86 mm，顺利出孔。",
+          "I match successful trajectories from the robot and reproduce the same failure condition in simulation. Pressing the latch releases the plug. Pulling without pressing leaves it locked in the socket, so a policy cannot exploit the contact model to bypass the latch.",
+          "我用真机轨迹对齐成功的插拔动作，也在仿真里复现同一个失败条件。指尖按住弹片时，夹爪能拔出插头；直接拉线时，插头仍锁在网口里。这样，策略就无法利用仿真的接触漏洞跳过解锁动作。",
         ],
         film: {
           name: "rj45-latch",
@@ -249,19 +241,14 @@ export const studies: Study[] = [
       {
         id: "measured-cable",
         figure: "release",
+        reference: {
+          url: "https://lnkd.in/p/g9uYSUkQ",
+          title: ["Cable calibration experiment on LinkedIn", "线缆标定实验 · LinkedIn"],
+        },
         heading: ["Cable stiffness and damping", "线缆的弯曲刚度与阻尼"],
         text: [
-          "I fitted bending stiffness to the resting shapes of a 17 cm cable span, then used video of its motion after release to estimate damping and relaxation. On the bare cable, the refined model reduced coordinate RMSE from 1.598 to 0.844 mm. Attaching a plug raised the error to 10.301 mm, above the 4 mm validation limit.",
-          "我用 17 cm 线缆自由段的静态弯曲形状拟合弯曲刚度，再用松开后摆动、衰减的实拍轨迹估计阻尼和松弛参数。在无插头记录上，改进模型后，跟踪点的坐标均方根误差从 1.598 降到 0.844 mm。装上插头后误差为 10.301 mm，超过 4 mm 的验证门槛。",
-        ],
-      },
-      {
-        id: "pad-compression",
-        figure: "pad",
-        heading: ["Two pads under compression", "上下触觉垫受压"],
-        text: [
-          "I matched the upper and lower pad displacement fields to transient CAE results over 0–80 ms. Relative to the same baseline, the displacement error fell by 42.68% in a single high-resolution run and by 38.79% at the median of three lower-cost runs. Normal force was checked separately and retained a residual on each pad.",
-          "在 0–80 ms 内逐帧对照上下垫的位移场与瞬态 CAE 结果。相对同一基线，高精度配置的单次位移误差下降 42.68%，展示配置三次运行的中位数下降 38.79%。另行检查法向力时，两侧触觉垫仍有偏差。",
+          "I calibrate bending stiffness and damping using measurements from real cables.",
+          "我用真实线缆的测量数据标定弯曲刚度与阻尼。",
         ],
       },
     ],
@@ -270,18 +257,18 @@ export const studies: Study[] = [
     slug: "tactile-sensing",
     media: "tactile",
     title: ["Tactile sensing", "触觉仿真"],
-    method: ["Hydroelastic contact / Fingertip sensing", "水弹性接触 / 指尖读出"],
+    method: ["Tactile sensors / Contact mechanics", "触觉传感器 / 接触力学"],
     intro: [
       "I build tactile sensors in Newton that read the hydroelastic contact surface. A fingertip can tell where an object presses, how the load spreads and in which direction friction pulls.",
       "我在 Newton 中构建触觉传感器。即使物体被手指遮住，也能从指尖读出它压在哪里、载荷怎样分布，以及摩擦力朝哪个方向。",
     ],
     description: [
-      "Hydroelastic pressure and shear maps, optical tactile images and five-finger force readout.",
-      "从水弹性接触的压力与剪切力图，到光学触觉图像和五指同步测力。",
+      "Tactile signals derived from simulated contact.",
+      "基于接触仿真的触觉信号。",
     ],
     alt: [
-      "Tesollo robotic fingers in contact with a yellow cube.",
-      "Tesollo 五指接触黄色方块。",
+      "Simulated tactile sensing on a model of a physical dexterous hand.",
+      "基于真实灵巧手设计的仿真触觉模块。",
     ],
     caption: [
       "Tesollo DG-5F closing around a kinematically constrained cube. This RoboFinals demo uses DEX-01 fingertips and shows the five normal-force maps side by side.",
@@ -361,18 +348,18 @@ export const studies: Study[] = [
     slug: "monolithic-solver",
     media: "mono-grasp",
     title: ["Monolithic solver", "Monolithic 求解器"],
-    method: ["Implicit dynamics / Contact", "隐式动力学 / 接触"],
+    method: ["Unified solver / SDF contact", "统一求解器 / SDF 接触"],
     intro: [
       "As a hand squeezes a flexible bottle, the wall dents and pushes back on the fingers. I develop an experimental solver in Newton that computes both motions in the same implicit time step.",
       "手指挤压柔性瓶身时，瓶壁向内凹陷，反力也会改变手指的运动。我在 Newton 中开发实验性的 Monolithic 求解器，让这两种响应在同一个隐式时间步内求出。",
     ],
     description: [
-      "A Newton solver for coupled rigid bodies, articulations, cloth, rods and soft solids.",
-      "在 Newton 的同一隐式时间步中求解关节、刚体、布料、弹性杆和软体。",
+      "A unified solver using global Newton iterations for articulations, rigid bodies, cloth, elastic rods and soft solids.",
+      "基于全局 Newton 法的统一求解器，支持关节、刚体、布料、弹性杆和软体。",
     ],
     alt: [
-      "An articulated hand squeezes a clear bottle with a red label, denting its flexible wall.",
-      "关节手握住带红色标签的透明瓶子，柔性瓶壁在指尖处凹陷。",
+      "A dexterous hand grasps a flexible plastic bottle, deforming its walls.",
+      "灵巧手抓握弹性塑料瓶，模拟真实的瓶身形变。",
     ],
     entries: [
       {
@@ -468,8 +455,8 @@ export const studies: Study[] = [
       },
     ],
     credit: [
-      "The hand in the homepage bottle-grasp image is GraspIt! HumanHand20DOF, converted with GraspIt2URDF.",
-      "首页柔性瓶身抓取封面使用 GraspIt! HumanHand20DOF 手模型，经 GraspIt2URDF 转换。",
+      "The hand on the Monolithic project cover is GraspIt! HumanHand20DOF, converted with GraspIt2URDF.",
+      "Monolithic 项目的柔性瓶身抓取封面使用 GraspIt! HumanHand20DOF 手模型，经 GraspIt2URDF 转换。",
     ],
   },
 ];

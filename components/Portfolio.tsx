@@ -40,24 +40,21 @@ export function Home({ lang }: { lang: Lang }) {
     <>
       <section className="shell hero">
         <div className="hero-copy">
-          <p className="byline">
-            <i />
-            {en ? "Yuting Jiang" : "蒋雨廷"}
-            <span lang={en ? "zh-Hans" : "en"}>
-              {en ? "蒋雨廷" : "Yuting Jiang"}
-            </span>
+          <p className="byline" lang={en ? "zh-Hans" : "en"}>
+            <i aria-hidden="true" />
+            {en ? "蒋雨廷" : "Yuting Jiang"}
           </p>
-          <h1>
-            Lightwheel <em>{en ? "Lead of Simulation Solvers" : "资产物理引擎工程师"}</em>
-          </h1>
-          <p className="hero-role" lang="en">
-            {en ? "Asset Physics Engine Engineer" : "Lead of Simulation Solvers"}
+          <h1>{en ? "Yuting Jiang" : "蒋雨廷"}</h1>
+          <p className="hero-role">
+            {en ? "Senior Physics Engine Engineer at Lightwheel" : "资深物理引擎工程师 in Lightwheel"} /{" "}
+            <strong lang="en">Lead of Simulation Solvers</strong>
           </p>
           <p className="lede">
             {en
-              ? "I lead development of cable and soft-body solvers that simulate how a cable bends during routing and how a bottle deforms in a robot’s grasp. I also build tactile fingertip models and calibrate simulations against measured cable motion and RJ45 insertion forces."
-              : "我负责线缆与软体求解器的开发，模拟机器人理线时线缆的弯曲，以及抓握时柔性瓶身的形变。我也开发指尖触觉传感器模型，用实测的线缆轨迹和 RJ45 插入力标定仿真。"}
+              ? "At Lightwheel I develop physics solvers, calibrate simulations and align them with real-world behavior. I also build agent workflows for solver development. I lead the solver team and contribute to RoboFinals. As a member of the Newton TSC, I help lead development of Newton’s calibration module."
+              : "我在光轮智能负责物理求解器开发、仿真标定和 Sim2Real 对齐，也开发用于求解器研发的 Agent Harness。我带领 Lightwheel 的求解器团队，参与 RoboFinals 项目开发。我也是 Newton TSC 成员，参与主导 Newton 标定模块的开发。"}
           </p>
+          <blockquote className="signature">{en ? "“At the next AlphaGo moment, simulation is the game board for physical RSI.”" : "“在下一个 AlphaGo 时刻，仿真是物理 RSI 的棋盘”"}</blockquote>
           <div className="hero-links">
             <a className="button" href="#work">
               {en ? "Explore the work" : "查看研究项目"}
@@ -66,48 +63,32 @@ export function Home({ lang }: { lang: Lang }) {
           </div>
         </div>
         <figure className="hero-figure">
-          <Film
-            lang={lang}
-            name="hero"
-            alt={
-              en
-                ? "An articulated hand compresses and lifts a deformable bottle."
-                : "关节手挤压并抬升柔性瓶身。"
-            }
-            hero
-          />
-          <figcaption>
-            <span className="figure-title">
-              {en ? "Deformable bottle grasp" : "柔性瓶身抓取"}
-            </span>
-            <Link href={localePath(lang, "/projects/monolithic-solver/")}>
-              Monolithic
-            </Link>
-          </figcaption>
+          <img src={mediaPath("yuting-jiang.webp")} width={1440} height={1080}
+            alt={en ? "Two people in front of an indoor garden waterfall" : "两人在室内花园瀑布前合影"} />
         </figure>
       </section>
       <WorkGrid lang={lang} />
       <section className="shell harness" id="agent-harness" aria-labelledby="harness-title">
-        <p className="meta">{en ? "Other work / Solver development" : "其他工作 / 求解器研发"}</p>
+        <p className="meta">{en ? "Other work / Agent-friendly solvers" : "其他工作 / agent-friendly solver"}</p>
         <h2 id="harness-title">Agent Harness</h2>
         <div className="harness-topics">
           <div>
-            <h3>{en ? "Agent loops for solver development" : "用 Agent Loop 自动化开发求解器"}</h3>
+            <h3>{en ? "Agent loops for solver development" : "用 Agent Loop 开发求解器"}</h3>
             <p>{en
-              ? "For Monolithic, I use an agent loop to edit the solver, run a simulation and test the change. When a step fails, Claude Code or Codex can replay it from a checkpoint, inspect contact forces or Newton residuals, revise the code and rerun the same case."
-              : "开发 Monolithic 时，我用 agent 把修改求解器、运行仿真和回归检查串成循环。如果某一步失败，Claude Code 或 Codex 可以从检查点重放，检查接触力或 Newton 残差，修正代码后重跑同一工况。"}</p>
+              ? "I built an agent loop to automate physics solver development."
+              : "我搭建了基于 agent loop 的工作流，用于自动化开发物理求解器。"}</p>
             <details className="harness-example">
-              <summary>{en ? "Inspect a failed step" : "查看一个失败步"}</summary>
+              <summary>{en ? "Monolithic development workflow" : "Monolithic 开发工作流设计"}</summary>
               <p>{en
-                ? "In one regression fixture, the solver rolls back step 2530. The trace narrows the search to Newton iteration 17, where the line search rejected all 192 trial steps."
-                : "一个回归样例在第 2530 步发生回退。沿记录追到第 17 次 Newton 迭代，可以看到线搜索尝试了 192 个步长，全部被拒绝。"}</p>
+              ? "In the Monolithic workflow, Claude Code and Codex follow different paths depending on the task. For a new module, they break the physics goal into changes with separate acceptance tests, run component tests and validate the full scene. For a bug fix, they first capture the failure in a regression test, then replay the same case to verify the fix."
+              : "在 Monolithic 工作流中，Claude Code 和 Codex 按任务规模开展工作。开发新模块时，先把物理目标拆成可独立验收的改动，逐项跑组件测试，最后在完整场景中验证。修复缺陷时，先把失败工况做成回归测试，再用同一工况检查修复结果。"}</p>
             </details>
           </div>
           <div>
             <h3>{en ? "Calibration-driven solver design" : "标定驱动的求解器设计"}</h3>
             <p>{en
-              ? "When I add a material parameter, I also design the experiment that will let me estimate it. For a cable, I fit bending stiffness from its static shape and estimate damping and relaxation from the motion after release. A recording with a plug attached tests whether those parameters transfer to a new load."
-              : "给求解器加入材料参数时，我也设计能测出它的实验。以线缆为例，我用静态弯曲形状拟合弯曲刚度，用松手后的摆动和衰减估计阻尼与松弛参数，再用装上插头的录像检验这组参数能否预测新负载下的运动。"}</p>
+              ? "When I add a material parameter, I design an experiment to measure it. I verify the numerical implementation and check whether the measurements distinguish the effects of different parameters."
+              : "给求解器加入材料参数时，我也设计能测出它的实验。开发时要验证数值实现，还要检查实验数据能否区分不同参数的影响。"}</p>
             <Link className="text-link" href={localePath(lang, "/projects/newton-tuning/#measured-cable")}>
               {en ? "See the cable measurements" : "查看线缆标定实验"}
             </Link>
@@ -168,6 +149,13 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
         <p className="meta">{tr(s.method, lang)}</p>
         <h1>{tr(s.title, lang)}</h1>
         <p className="case-intro">{tr(s.intro, lang)}</p>
+        {s.introLinks && (
+          <div className="source-links">
+            {s.introLinks.map((link) => (
+              <a className="text-link" key={link.url} href={link.url}>{tr(link.title, lang)}</a>
+            ))}
+          </div>
+        )}
       </header>
       {s.caption && (
         <figure className={"case-film case-" + s.media}>
