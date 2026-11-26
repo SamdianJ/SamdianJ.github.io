@@ -273,7 +273,7 @@ export const studies: Study[] = [
     method: ["Hydroelastic contact / Fingertip sensing", "水弹性接触 / 指尖读出"],
     intro: [
       "I build tactile sensors in Newton that read the hydroelastic contact surface. A fingertip can tell where an object presses, how the load spreads and in which direction friction pulls.",
-      "我在 Newton 中用水弹性接触（hydroelastic contact）构建触觉传感器。即使物体被手指遮住，也能从指尖读出它压在哪里、载荷怎样分布，以及摩擦力朝哪个方向。",
+      "我在 Newton 中构建触觉传感器。即使物体被手指遮住，也能从指尖读出它压在哪里、载荷怎样分布，以及摩擦力朝哪个方向。",
     ],
     description: [
       "Hydroelastic pressure and shear maps, optical tactile images and five-finger force readout.",
@@ -446,6 +446,22 @@ export const studies: Study[] = [
             caption: [
               "A cutaway follows the teeth through the slider’s Y-shaped channel and shows how they mesh when the bag closes and separate when it opens.",
               "从旅行包切换到拉头剖面，沿 Y 形导槽观察两排链齿在拉合时交错咬合、在拉开时分离。",
+            ],
+          },
+          {
+            name: "mono-dual-franka-routing",
+            title: ["Two Franka arms route a cable", "双 Franka 机械臂绕柱布线"],
+            caption: [
+              "Two grippers guide the orange cable around three posts. The inset traces its path as the cable bends around each post.",
+              "两只夹爪牵引橙色线缆，绕过面板上的三根导向柱。右侧示意图同步显示线缆在各柱之间的走向。",
+            ],
+          },
+          {
+            name: "mono-service-loop",
+            title: ["Cable slack on a linear rail", "滑台往返时的线缆余量"],
+            caption: [
+              "A carriage slides away from the fixed cable end, drawing the hanging loop into a shallow arc. On the return stroke the slack drops back into a U.",
+              "滑块沿导轨远离固定端时，悬垂的线缆从 U 形展开为浅弧。滑块返回后，预留的线长重新垂成 U 形。",
             ],
           },
         ],
