@@ -160,7 +160,7 @@ function StudyFigure({
 export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
   const en = lang === "en";
   return (
-    <article className="shell case">
+    <article className={`shell case study-${s.slug}`}>
       <header className="case-head">
         <Link className="back" href={localePath(lang, "/#work")}>
           {en ? "Selected work" : "研究项目"}
@@ -205,6 +205,22 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
           </section>
         ))}
       </div>
+      {s.galleries?.map((gallery) => (
+        <section key={gallery.id} id={gallery.id} className="study-gallery">
+          <h2>{tr(gallery.heading, lang)}</h2>
+          <div className="gallery-grid">
+            {gallery.films.map((film) => (
+              <figure key={film.name}>
+                <Film name={film.name} alt={tr(film.title, lang)} lang={lang} />
+                <figcaption>
+                  <h3>{tr(film.title, lang)}</h3>
+                  <p>{tr(film.caption, lang)}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ))}
       {s.sources && (
         <aside className="credit">
           <strong>{en ? "Code and examples" : "代码与案例"}</strong>

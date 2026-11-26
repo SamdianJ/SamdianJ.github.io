@@ -20,6 +20,11 @@ export type Study = {
   alt: Copy;
   caption?: Copy;
   entries: Entry[];
+  galleries?: {
+    id: string;
+    heading: Copy;
+    films: { name: string; title: Copy; caption: Copy }[];
+  }[];
   credit?: Copy;
   sources?: { url: string; name: string }[];
 };
@@ -289,51 +294,101 @@ export const studies: Study[] = [
   },
   {
     slug: "monolithic-solver",
-    media: "monolithic",
+    media: "mono-grasp",
     title: ["Monolithic solver", "Monolithic 求解器"],
     method: ["Implicit dynamics / Contact", "隐式动力学 / 接触"],
     intro: [
-      "How do rigid links and deformable materials respond when they share one implicit step?",
-      "当刚体关节与可变形材料共用一个隐式时间步，接触载荷怎样在它们之间传递？",
+      "As a hand squeezes a flexible bottle, the wall dents and pushes back on the fingers. I develop an experimental solver in Newton that computes both motions in the same implicit time step.",
+      "手指挤压柔性瓶身时，瓶壁向内凹陷，反力也会改变手指的运动。我在 Newton 中开发实验性的 Monolithic 求解器，让这两种响应在同一个隐式时间步内求出。",
     ],
     description: [
       "A Newton solver for coupled rigid bodies, articulations, cloth, rods and soft solids.",
       "在 Newton 的同一隐式时间步中求解关节、刚体、布料、弹性杆和软体。",
     ],
     alt: [
-      "A blue cap above the neck of a bottle in an isolated threaded-cap simulation.",
-      "独立瓶盖机构实验中，蓝色瓶盖离开瓶颈。",
-    ],
-    caption: [
-      "Threaded-cap prototype. The neck is fixed and an explicit compliant thread force acts on the free cap. This is a separate experiment from the bottle grasp.",
-      "独立瓶盖机构原型。瓶颈固定，显式柔顺螺纹力作用于自由瓶盖。抓瓶形变来自另一次实验。",
+      "An articulated hand squeezes a clear bottle with a red label, denting its flexible wall.",
+      "关节手握住带红色标签的透明瓶子，柔性瓶壁在指尖处凹陷。",
     ],
     entries: [
       {
-        heading: ["One implicit step", "统一隐式时间步"],
+        heading: ["A shared system", "统一求解架构"],
         text: [
-          "I work on an experimental Newton solver that advances articulations, free rigid bodies, tetrahedral solids, thin shells and discrete rods in one nonlinear system. Material and contact terms enter the same residual. A scaled preconditioned conjugate-gradient solve supplies each search direction.",
-          "我在 Newton 中开发实验性统一求解器，将关节树、独立刚体、四面体软体、薄壳和离散杆放入同一个非线性系统。材料项和接触项共同构成残差，用缩放预条件共轭梯度法计算搜索方向。",
+          "Articulations, free rigid bodies, tetrahedral solids, thin shells and rods each contribute their own equations. Contact couples them in one nonlinear system, so the same solve updates joint motion and material deformation.",
+          "关节树、自由刚体、四面体软体、薄壳和弹性杆分别提供各自的动力学方程。接触项把这些方程耦合成一个非线性系统，一次求解同时更新关节运动和材料形变。",
         ],
       },
       {
-        heading: ["Contact across geometries", "不同几何之间的接触"],
+        heading: ["SDF contact", "SDF 接触"],
         text: [
-          "The integration branch includes thin-shell point-cloud contact, cable self-contact and cable-to-cable contact, and floating-base articulation trees. The cable contact stage uses discrete, frictionless checks. Four FP32 CUDA cable scenes met their recorded physical criteria.",
-          "本地集成分支已纳入薄壳点云接触、线缆自接触和互接触，以及浮动基座关节树。线缆互碰阶段采用无摩擦离散检测，四组 FP32 CUDA 场景通过了各自的物理验收。",
+          "For contact with a mesh, the solver queries a signed distance field (SDF) at surface samples. The distance gives the gap or penetration and its gradient gives the normal. The resulting force acts on both participants. Cable-to-cable contact uses separate segment tests.",
+          "处理网格表面接触时，求解器在采样点查询有符号距离场（SDF）。距离值给出间隙或穿透深度，梯度给出接触法向，接触力作用于双方。线缆之间的互碰则按线段单独检测。",
         ],
       },
       {
-        heading: ["Reading a grasp replay", "如何看抓瓶回放"],
+        heading: ["Newton iterations", "Newton 迭代"],
         text: [
-          "The homepage film replays the recorded solver states of an articulated hand compressing and lifting a deformable bottle. The run achieved the lift and deformation targets. It missed an additional hold-speed limit. Multiple tetrahedral bodies in contact remain a separate development stage.",
-          "首页影片按求解器记录的状态回放关节手挤压并抬升柔性瓶身的过程。该次实验达到了形变和抬升目标，持握速度未达到额外验收门槛。多个四面体软体之间的接触仍在独立开发阶段。",
+          "Each iteration linearizes the current force imbalance. A preconditioned conjugate-gradient solve gives a correction direction. A backtracking line search tests the step against energy or residual criteria before updating the state.",
+          "每轮先计算当前状态的力与力矩残差，再线性化方程，用预条件共轭梯度法求修正方向。回溯线搜索沿该方向试探步长，满足能量或残差判据后再更新状态。",
+        ],
+      },
+    ],
+    galleries: [
+      {
+        id: "modules",
+        heading: ["Solver modules", "模块实验"],
+        films: [
+          {
+            name: "mono-franka-soft",
+            title: ["Soft solids · Franka grasp", "四面体软体 · Franka 抓取"],
+            caption: [
+              "The fingers close around a soft block, lift it and set it down. The inset follows the contact at the fingertips.",
+              "夹爪闭合，抬起软块，再将它放下。局部视图同时显示指尖与软块的接触。",
+            ],
+          },
+          {
+            name: "mono-floating-hand",
+            title: ["Articulations · floating hand", "关节系统 · 浮动基座手"],
+            caption: [
+              "An Allegro hand lifts a convex object. The palm can translate and rotate, and the fingers query a smooth SDF on the object.",
+              "Allegro 手掌可平移和转动，手指通过凸包表面的平滑 SDF 求接触，合拢后将物体抬起。",
+            ],
+          },
+          {
+            name: "mono-cable-crossing",
+            title: ["Elastic rods · crossing cables", "弹性杆 · 线缆互碰"],
+            caption: [
+              "Three cables fall across one another onto a table. Their centre lines show how segment contact supports the stack.",
+              "三根线缆交叉落到桌面上。三条中心线的高度变化显示线段相互接触后如何堆叠。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "gallery",
+        heading: ["Gallery", "Gallery · 渲染演示"],
+        films: [
+          {
+            name: "mono-bottle-pour",
+            title: ["Opening and pouring a bottle", "双手开瓶与倾倒"],
+            caption: [
+              "One hand squeezes the bottle while the other removes the cap. The bottle tilts to pour into a glass, then the cap goes back on.",
+              "一只手握紧瓶身，另一只手旋下瓶盖。瓶身随后倾斜，将饮料倒入杯中，再重新盖上瓶盖。",
+            ],
+          },
+          {
+            name: "mono-zipper",
+            title: ["Inside a bag zipper", "旅行包的拉链机构"],
+            caption: [
+              "A cutaway follows the teeth through the slider’s Y-shaped channel and shows how they mesh when the bag closes and separate when it opens.",
+              "从旅行包切换到拉头剖面，沿 Y 形导槽观察两排链齿在拉合时交错咬合、在拉开时分离。",
+            ],
+          },
         ],
       },
     ],
     credit: [
-      "Bottle and cap geometry generated for the experiments. Hand geometry in the bottle-grasp film comes from GraspIt! HumanHand20DOF, via GraspIt2URDF.",
-      "瓶身与瓶盖几何为实验程序生成。抓瓶影片使用 GraspIt! HumanHand20DOF 手模型，经 GraspIt2URDF 转换。",
+      "The hand in the homepage bottle-grasp image is GraspIt! HumanHand20DOF, converted with GraspIt2URDF.",
+      "首页柔性瓶身抓取封面使用 GraspIt! HumanHand20DOF 手模型，经 GraspIt2URDF 转换。",
     ],
   },
 ];
