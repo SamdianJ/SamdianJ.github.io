@@ -32,6 +32,19 @@ export type Study = {
 };
 
 export const figures = {
+  physicalRsi: {
+    file: "physical-rsi.webp",
+    width: 480,
+    height: 360,
+    alt: [
+      "The ARX X5 dual-arm robot faces cups and colored blocks in the Newton RoboDojo scene.",
+      "Newton RoboDojo 场景中的 ARX X5 双臂机器人，面前是杯子和彩色方块。",
+    ],
+    caption: [
+      "The cover_blocks scene in Newton, rendered with OVRTX and the original RoboDojo assets. Image from the robodojo-newton report.",
+      "Newton 中的 cover_blocks 场景，使用 OVRTX 和 RoboDojo 原版资产渲染。图片来自 robodojo-newton 项目报告。",
+    ],
+  },
   hydroComparison: {
     file: "hydro-tactile-comparison.png",
     width: 1280,
@@ -97,6 +110,59 @@ export const figures = {
 } as const;
 
 export const studies: Study[] = [
+  {
+    slug: "physical-rsi",
+    media: "physical-rsi",
+    title: ["Physical RSI", "物理 RSI"],
+    method: ["Ongoing research / Agent policy / Real2Sim", "进行中的研究 / Agent policy / Real2Sim"],
+    intro: [
+      "I’m exploring physical recursive self-improvement (RSI) and how simulation fidelity affects it. We use agent policies to investigate whether simulated scenes can help vision-language-action (VLA) and vision-language (VLM) models learn real physical interactions, and how policy feedback can guide iterative Real2Sim refinement.",
+      "我正在探索物理世界中的递归自我改进（RSI），以及仿真真实性对这一过程的影响。我们借助 agent policy，检验仿真场景能否帮助视觉语言动作模型（VLA）和视觉语言模型（VLM）学习真实的物理交互，并探索用策略反馈推动 Real2Sim 自我迭代。",
+    ],
+    introLinks: [
+      { url: "https://github.com/SamdianJ/robodojo-newton", title: ["GitHub · robodojo-newton", "GitHub · robodojo-newton"] },
+      { url: "https://github.com/SamdianJ/robodojo-newton/blob/master/analysis/REPORT.md", title: ["Experiments and findings", "实验与阶段性发现"] },
+    ],
+    description: [
+      "Exploring how simulation fidelity affects physical RSI, using agent policies to probe physical interactions and guide Real2Sim iteration.",
+      "探索仿真真实性对物理 RSI 的影响，用 agent policy 检验物理交互，并推动 Real2Sim 自我迭代。",
+    ],
+    alt: [
+      "ARX X5 dual-arm manipulation in the Newton RoboDojo scene.",
+      "Newton RoboDojo 场景中的 ARX X5 双臂操作。",
+    ],
+    entries: [
+      {
+        id: "policy-as-probe",
+        heading: ["Using policies to test the scene", "用策略检验仿真场景"],
+        text: [
+          "Our current testbed is robodojo-newton: five RoboDojo rigid-body tasks and the ARX X5 dual-arm robot ported to Newton. It retains the upstream task scoring, revises mass, friction and robot-control settings, and evaluates the official π0.5 checkpoint alongside LLM agent policies. Paired Isaac runs and action replays help separate scene discrepancies from policy failures.",
+          "当前实验平台是 robodojo-newton：将 RoboDojo 的五个刚体任务和 ARX X5 双臂机器人迁移到 Newton，保留上游任务评分，修订质量、摩擦与机器人控制设置，并评测官方 π0.5 checkpoint 和 LLM agent 策略。通过与 Isaac 逐回合对照及动作回放，区分场景差异和策略自身的失败。",
+        ],
+        figure: "physicalRsi",
+      },
+      {
+        id: "simulation-fidelity",
+        heading: ["Which aspects of fidelity matter?", "哪些真实性会影响学习？"],
+        text: [
+          "We investigate visual appearance, contact dynamics and robot control separately. In the current cover_blocks comparisons, changing the renderer substantially shifted π0.5’s grasp target; restoring the upstream object masses and friction did not close the gap to Isaac. These results motivate controlled comparisons: a change in success rate alone does not establish that a policy has learned physical interaction.",
+          "我们分别考察视觉外观、接触动力学和机器人控制的影响。当前 cover_blocks 对照中，更换渲染器明显改变了 π0.5 的抓取目标；恢复上游物体的质量和摩擦，并未消除与 Isaac 的差距。这些结果促使我们做更有针对性的对照：仅凭成功率变化，还不能判断策略是否学到了物理交互。",
+        ],
+      },
+      {
+        id: "real2sim-loop",
+        heading: ["Policy feedback for Real2Sim", "用策略反馈迭代 Real2Sim"],
+        text: [
+          "We are exploring a loop in which agent policies expose failures and questionable interactions, physical evidence guides scene corrections, and the policies are evaluated again. The research question is whether repeated improvements to both the scene and the policy can support learning that carries over to the real world. The current repository provides simulation comparisons and failure analysis; the effect of this loop on VLA/VLM learning and real-world transfer remains under investigation.",
+          "我们正在探索这样的闭环：agent policy 暴露失败与可疑交互，结合真实物理证据修正场景，再用策略重新验证。研究重点是，场景与策略的持续改进能否支持可迁移到真实世界的学习。当前仓库提供了仿真对照与失败分析；这一闭环对 VLA/VLM 学习和真机迁移的作用仍在验证中。",
+        ],
+      },
+    ],
+    credit: [
+      "The scene image comes from robodojo-newton (analysis/report_assets/head_ovrtx.jpg). RoboDojo code, assets and training data belong to their respective authors.",
+      "场景图片来自 robodojo-newton（analysis/report_assets/head_ovrtx.jpg）。RoboDojo 的代码、资产与训练数据归各自作者所有。",
+    ],
+  },
   {
     slug: "cable-rod-simulation",
     media: "direct-demo",
