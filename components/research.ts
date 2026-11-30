@@ -164,75 +164,118 @@ export const studies: Study[] = [
     ],
   },
   {
-    slug: "cable-rod-simulation",
-    media: "direct-demo",
-    title: ["Cable dynamics", "线缆动力学"],
-    method: ["Cable Solver / DLO", "Cable Solver / DLO"],
+    slug: "monolithic-solver",
+    media: "mono-grasp",
+    title: ["Monolithic solver", "Monolithic 求解器"],
+    method: ["Unified solver / SDF contact", "统一求解器 / SDF 接触"],
     intro: [
-      "Cable simulation is a challenge in robotic manipulation. I developed two approaches: a direct solver for XPBD/PD constraints in Newton and a discrete elastic rod (DER) plugin for MuJoCo.",
-      "线缆仿真是机器人操作中的一个难点。我开发了两种求解方法，一种在 Newton 中直接求解 XPBD/PD 约束，另一种将离散弹性杆（DER）模型实现为 MuJoCo 插件。",
+      "As a hand squeezes a flexible bottle, the wall dents and pushes back on the fingers. I develop an experimental solver in Newton that computes both motions in the same implicit time step.",
+      "手指挤压柔性瓶身时，瓶壁向内凹陷，反力也会改变手指的运动。我在 Newton 中开发实验性的 Monolithic 求解器，让这两种响应在同一个隐式时间步内求出。",
     ],
     description: [
-      "A high-performance Newton solver for cables and branched harnesses, and a MuJoCo plugin based on discrete elastic rods.",
-      "面向线缆与分支线束的 Newton 高性能求解器，以及基于离散弹性杆（DER）模型的 MuJoCo 插件。",
+      "A unified solver using global Newton iterations for articulations, rigid bodies, cloth, elastic rods and soft solids.",
+      "基于全局 Newton 法的统一求解器，支持关节、刚体、布料、弹性杆和软体。",
     ],
     alt: [
-      "Real-time cable simulation of a factory routing task.",
-      "基于真实工厂任务的实时线缆仿真。",
+      "A dexterous hand grasps a flexible plastic bottle, deforming its walls.",
+      "灵巧手抓握弹性塑料瓶，模拟真实的瓶身形变。",
     ],
     entries: [
       {
-        id: "direct-solver",
-        heading: ["Newton Cable Direct Solver", "Newton Direct Solver"],
+        heading: ["A shared system", "统一求解架构"],
         text: [
-          "My main cable solver models bending, twist and self-contact in branched harnesses, as well as contact with grippers and dexterous hands. In these cases, the direct solver improves accuracy and real-time performance over XPBD/VBD.",
-          "这是我在线缆仿真上的主要工作。它能模拟分支线束的弯曲、扭转和自接触，也能处理线束与夹爪或灵巧手的接触。相比 XPBD/VBD，直接求解器在这些工况下有更高的精度和更好的实时性能。",
+          "Articulations, free rigid bodies, tetrahedral solids, thin shells and rods each contribute their own equations. Contact couples them in one nonlinear system, so the same solve updates joint motion and material deformation.",
+          "关节树、自由刚体、四面体软体、薄壳和弹性杆分别提供各自的动力学方程。接触项把这些方程耦合成一个非线性系统，一次求解同时更新关节运动和材料形变。",
         ],
-        reference: {
-          url: "https://github.com/SamdianJ/DLO/tree/main/direct",
-          title: [
-            "GitHub · DLO/direct (private)",
-            "GitHub 源码 · DLO/direct（私有）",
-          ],
-        },
-        film: {
-          name: "direct-demo",
-          alt: [
-            "Cable bending and twisting tests, followed by robotic cable routing and a multi-contact comparison.",
-            "线缆弯曲与扭转测试、机械臂理线和多接触场景对照。",
-          ],
-          caption: [
-            "1:29 · From bending and torsion tests to robot cable routing.",
-            "1:29 · 从弯曲、扭转测试到机械臂理线。",
-          ],
-        },
       },
       {
-        id: "mujoco-der",
-        heading: ["MuJoCo Cable · DER prototype", "MuJoCo Cable · DER 原型"],
+        heading: ["SDF contact", "SDF 接触"],
         text: [
-          "This MuJoCo plugin models bending and twisting of one-dimensional flex elements using DER. In the prototype comparisons it was more accurate and efficient than the official plugin available at the time.",
-          "这个 MuJoCo 插件基于 DER 模型，模拟一维 flex 的弯曲和扭转。在原型开发时的对照中，它比当时的官方插件更准确、更高效。",
+          "For contact with a mesh, the solver queries a signed distance field (SDF) at surface samples. The distance gives the gap or penetration and its gradient gives the normal. The resulting force acts on both participants. Cable-to-cable contact uses separate segment tests.",
+          "处理网格表面接触时，求解器在采样点查询有符号距离场（SDF）。距离值给出间隙或穿透深度，梯度给出接触法向，接触力作用于双方。线缆之间的互碰则按线段单独检测。",
         ],
-        reference: {
-          url: "https://github.com/SamdianJ/DLO/tree/main/mujoco_der",
-          title: [
-            "GitHub · DLO/mujoco_der (private)",
-            "GitHub 源码 · DLO/mujoco_der（私有）",
-          ],
-        },
-        film: {
-          name: "mujoco-demo",
-          alt: [
-            "A gripper grasps a green plug beside a blue cabinet and lifts it with the cable attached.",
-            "夹爪在蓝色机柜旁抓住绿色插头，连同线缆一起提起。",
-          ],
-          caption: [
-            "0:55 · Lifting a tethered plug beside a cabinet.",
-            "0:55 · 机柜旁的带线插头抓取与提起。",
-          ],
-        },
       },
+      {
+        heading: ["Newton iterations", "Newton 迭代"],
+        text: [
+          "Each iteration linearizes the current force imbalance. A preconditioned conjugate-gradient solve gives a correction direction. A backtracking line search tests the step against energy or residual criteria before updating the state.",
+          "每轮先计算当前状态的力与力矩残差，再线性化方程，用预条件共轭梯度法求修正方向。回溯线搜索沿该方向试探步长，满足能量或残差判据后再更新状态。",
+        ],
+      },
+    ],
+    galleries: [
+      {
+        id: "modules",
+        heading: ["Solver modules", "模块实验"],
+        films: [
+          {
+            name: "mono-franka-soft",
+            title: ["Soft solids · Franka grasp", "四面体软体 · Franka 抓取"],
+            caption: [
+              "The fingers close around a soft block, lift it and set it down. The inset follows the contact at the fingertips.",
+              "夹爪闭合，抬起软块，再将它放下。局部视图同时显示指尖与软块的接触。",
+            ],
+          },
+          {
+            name: "mono-floating-hand",
+            title: ["Articulations · floating hand", "关节系统 · 浮动基座手"],
+            caption: [
+              "An Allegro hand lifts a convex object. The palm can translate and rotate, and the fingers query a smooth SDF on the object.",
+              "Allegro 手掌可平移和转动，手指通过凸包表面的平滑 SDF 求接触，合拢后将物体抬起。",
+            ],
+          },
+          {
+            name: "mono-cable-crossing",
+            title: ["Elastic rods · crossing cables", "弹性杆 · 线缆互碰"],
+            caption: [
+              "Three cables fall across one another onto a table. Their centre lines show how segment contact supports the stack.",
+              "三根线缆交叉落到桌面上。三条中心线的高度变化显示线段相互接触后如何堆叠。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "gallery",
+        heading: ["Gallery", "Gallery · 渲染演示"],
+        films: [
+          {
+            name: "mono-bottle-pour",
+            title: ["Opening and pouring a bottle", "双手开瓶与倾倒"],
+            caption: [
+              "One hand squeezes the bottle while the other removes the cap. The bottle tilts to pour into a glass, then the cap goes back on.",
+              "一只手握紧瓶身，另一只手旋下瓶盖。瓶身随后倾斜，将饮料倒入杯中，再重新盖上瓶盖。",
+            ],
+          },
+          {
+            name: "mono-zipper",
+            title: ["Inside a bag zipper", "旅行包的拉链机构"],
+            caption: [
+              "A cutaway follows the teeth through the slider’s Y-shaped channel and shows how they mesh when the bag closes and separate when it opens.",
+              "从旅行包切换到拉头剖面，沿 Y 形导槽观察两排链齿在拉合时交错咬合、在拉开时分离。",
+            ],
+          },
+          {
+            name: "mono-dual-franka-routing",
+            title: ["Two Franka arms route a cable", "双 Franka 机械臂绕柱布线"],
+            caption: [
+              "Two grippers guide the orange cable around three posts. The inset traces its path as the cable bends around each post.",
+              "两只夹爪牵引橙色线缆，绕过面板上的三根导向柱。右侧示意图同步显示线缆在各柱之间的走向。",
+            ],
+          },
+          {
+            name: "mono-service-loop",
+            title: ["Cable slack on a linear rail", "滑台往返时的线缆余量"],
+            caption: [
+              "A carriage slides away from the fixed cable end, drawing the hanging loop into a shallow arc. On the return stroke the slack drops back into a U.",
+              "滑块沿导轨远离固定端时，悬垂的线缆从 U 形展开为浅弧。滑块返回后，预留的线长重新垂成 U 形。",
+            ],
+          },
+        ],
+      },
+    ],
+    credit: [
+      "The hand on the Monolithic project cover is GraspIt! HumanHand20DOF, converted with GraspIt2URDF.",
+      "Monolithic 项目的柔性瓶身抓取封面使用 GraspIt! HumanHand20DOF 手模型，经 GraspIt2URDF 转换。",
     ],
   },
   {
@@ -411,118 +454,75 @@ export const studies: Study[] = [
     ],
   },
   {
-    slug: "monolithic-solver",
-    media: "mono-grasp",
-    title: ["Monolithic solver", "Monolithic 求解器"],
-    method: ["Unified solver / SDF contact", "统一求解器 / SDF 接触"],
+    slug: "cable-rod-simulation",
+    media: "direct-demo",
+    title: ["Cable dynamics", "线缆动力学"],
+    method: ["Cable Solver / DLO", "Cable Solver / DLO"],
     intro: [
-      "As a hand squeezes a flexible bottle, the wall dents and pushes back on the fingers. I develop an experimental solver in Newton that computes both motions in the same implicit time step.",
-      "手指挤压柔性瓶身时，瓶壁向内凹陷，反力也会改变手指的运动。我在 Newton 中开发实验性的 Monolithic 求解器，让这两种响应在同一个隐式时间步内求出。",
+      "Cable simulation is a challenge in robotic manipulation. I developed two approaches: a direct solver for XPBD/PD constraints in Newton and a discrete elastic rod (DER) plugin for MuJoCo.",
+      "线缆仿真是机器人操作中的一个难点。我开发了两种求解方法，一种在 Newton 中直接求解 XPBD/PD 约束，另一种将离散弹性杆（DER）模型实现为 MuJoCo 插件。",
     ],
     description: [
-      "A unified solver using global Newton iterations for articulations, rigid bodies, cloth, elastic rods and soft solids.",
-      "基于全局 Newton 法的统一求解器，支持关节、刚体、布料、弹性杆和软体。",
+      "A high-performance Newton solver for cables and branched harnesses, and a MuJoCo plugin based on discrete elastic rods.",
+      "面向线缆与分支线束的 Newton 高性能求解器，以及基于离散弹性杆（DER）模型的 MuJoCo 插件。",
     ],
     alt: [
-      "A dexterous hand grasps a flexible plastic bottle, deforming its walls.",
-      "灵巧手抓握弹性塑料瓶，模拟真实的瓶身形变。",
+      "Real-time cable simulation of a factory routing task.",
+      "基于真实工厂任务的实时线缆仿真。",
     ],
     entries: [
       {
-        heading: ["A shared system", "统一求解架构"],
+        id: "direct-solver",
+        heading: ["Newton Cable Direct Solver", "Newton Direct Solver"],
         text: [
-          "Articulations, free rigid bodies, tetrahedral solids, thin shells and rods each contribute their own equations. Contact couples them in one nonlinear system, so the same solve updates joint motion and material deformation.",
-          "关节树、自由刚体、四面体软体、薄壳和弹性杆分别提供各自的动力学方程。接触项把这些方程耦合成一个非线性系统，一次求解同时更新关节运动和材料形变。",
+          "My main cable solver models bending, twist and self-contact in branched harnesses, as well as contact with grippers and dexterous hands. In these cases, the direct solver improves accuracy and real-time performance over XPBD/VBD.",
+          "这是我在线缆仿真上的主要工作。它能模拟分支线束的弯曲、扭转和自接触，也能处理线束与夹爪或灵巧手的接触。相比 XPBD/VBD，直接求解器在这些工况下有更高的精度和更好的实时性能。",
         ],
+        reference: {
+          url: "https://github.com/SamdianJ/DLO/tree/main/direct",
+          title: [
+            "GitHub · DLO/direct (private)",
+            "GitHub 源码 · DLO/direct（私有）",
+          ],
+        },
+        film: {
+          name: "direct-demo",
+          alt: [
+            "Cable bending and twisting tests, followed by robotic cable routing and a multi-contact comparison.",
+            "线缆弯曲与扭转测试、机械臂理线和多接触场景对照。",
+          ],
+          caption: [
+            "1:29 · From bending and torsion tests to robot cable routing.",
+            "1:29 · 从弯曲、扭转测试到机械臂理线。",
+          ],
+        },
       },
       {
-        heading: ["SDF contact", "SDF 接触"],
+        id: "mujoco-der",
+        heading: ["MuJoCo Cable · DER prototype", "MuJoCo Cable · DER 原型"],
         text: [
-          "For contact with a mesh, the solver queries a signed distance field (SDF) at surface samples. The distance gives the gap or penetration and its gradient gives the normal. The resulting force acts on both participants. Cable-to-cable contact uses separate segment tests.",
-          "处理网格表面接触时，求解器在采样点查询有符号距离场（SDF）。距离值给出间隙或穿透深度，梯度给出接触法向，接触力作用于双方。线缆之间的互碰则按线段单独检测。",
+          "This MuJoCo plugin models bending and twisting of one-dimensional flex elements using DER. In the prototype comparisons it was more accurate and efficient than the official plugin available at the time.",
+          "这个 MuJoCo 插件基于 DER 模型，模拟一维 flex 的弯曲和扭转。在原型开发时的对照中，它比当时的官方插件更准确、更高效。",
         ],
+        reference: {
+          url: "https://github.com/SamdianJ/DLO/tree/main/mujoco_der",
+          title: [
+            "GitHub · DLO/mujoco_der (private)",
+            "GitHub 源码 · DLO/mujoco_der（私有）",
+          ],
+        },
+        film: {
+          name: "mujoco-demo",
+          alt: [
+            "A gripper grasps a green plug beside a blue cabinet and lifts it with the cable attached.",
+            "夹爪在蓝色机柜旁抓住绿色插头，连同线缆一起提起。",
+          ],
+          caption: [
+            "0:55 · Lifting a tethered plug beside a cabinet.",
+            "0:55 · 机柜旁的带线插头抓取与提起。",
+          ],
+        },
       },
-      {
-        heading: ["Newton iterations", "Newton 迭代"],
-        text: [
-          "Each iteration linearizes the current force imbalance. A preconditioned conjugate-gradient solve gives a correction direction. A backtracking line search tests the step against energy or residual criteria before updating the state.",
-          "每轮先计算当前状态的力与力矩残差，再线性化方程，用预条件共轭梯度法求修正方向。回溯线搜索沿该方向试探步长，满足能量或残差判据后再更新状态。",
-        ],
-      },
-    ],
-    galleries: [
-      {
-        id: "modules",
-        heading: ["Solver modules", "模块实验"],
-        films: [
-          {
-            name: "mono-franka-soft",
-            title: ["Soft solids · Franka grasp", "四面体软体 · Franka 抓取"],
-            caption: [
-              "The fingers close around a soft block, lift it and set it down. The inset follows the contact at the fingertips.",
-              "夹爪闭合，抬起软块，再将它放下。局部视图同时显示指尖与软块的接触。",
-            ],
-          },
-          {
-            name: "mono-floating-hand",
-            title: ["Articulations · floating hand", "关节系统 · 浮动基座手"],
-            caption: [
-              "An Allegro hand lifts a convex object. The palm can translate and rotate, and the fingers query a smooth SDF on the object.",
-              "Allegro 手掌可平移和转动，手指通过凸包表面的平滑 SDF 求接触，合拢后将物体抬起。",
-            ],
-          },
-          {
-            name: "mono-cable-crossing",
-            title: ["Elastic rods · crossing cables", "弹性杆 · 线缆互碰"],
-            caption: [
-              "Three cables fall across one another onto a table. Their centre lines show how segment contact supports the stack.",
-              "三根线缆交叉落到桌面上。三条中心线的高度变化显示线段相互接触后如何堆叠。",
-            ],
-          },
-        ],
-      },
-      {
-        id: "gallery",
-        heading: ["Gallery", "Gallery · 渲染演示"],
-        films: [
-          {
-            name: "mono-bottle-pour",
-            title: ["Opening and pouring a bottle", "双手开瓶与倾倒"],
-            caption: [
-              "One hand squeezes the bottle while the other removes the cap. The bottle tilts to pour into a glass, then the cap goes back on.",
-              "一只手握紧瓶身，另一只手旋下瓶盖。瓶身随后倾斜，将饮料倒入杯中，再重新盖上瓶盖。",
-            ],
-          },
-          {
-            name: "mono-zipper",
-            title: ["Inside a bag zipper", "旅行包的拉链机构"],
-            caption: [
-              "A cutaway follows the teeth through the slider’s Y-shaped channel and shows how they mesh when the bag closes and separate when it opens.",
-              "从旅行包切换到拉头剖面，沿 Y 形导槽观察两排链齿在拉合时交错咬合、在拉开时分离。",
-            ],
-          },
-          {
-            name: "mono-dual-franka-routing",
-            title: ["Two Franka arms route a cable", "双 Franka 机械臂绕柱布线"],
-            caption: [
-              "Two grippers guide the orange cable around three posts. The inset traces its path as the cable bends around each post.",
-              "两只夹爪牵引橙色线缆，绕过面板上的三根导向柱。右侧示意图同步显示线缆在各柱之间的走向。",
-            ],
-          },
-          {
-            name: "mono-service-loop",
-            title: ["Cable slack on a linear rail", "滑台往返时的线缆余量"],
-            caption: [
-              "A carriage slides away from the fixed cable end, drawing the hanging loop into a shallow arc. On the return stroke the slack drops back into a U.",
-              "滑块沿导轨远离固定端时，悬垂的线缆从 U 形展开为浅弧。滑块返回后，预留的线长重新垂成 U 形。",
-            ],
-          },
-        ],
-      },
-    ],
-    credit: [
-      "The hand on the Monolithic project cover is GraspIt! HumanHand20DOF, converted with GraspIt2URDF.",
-      "Monolithic 项目的柔性瓶身抓取封面使用 GraspIt! HumanHand20DOF 手模型，经 GraspIt2URDF 转换。",
     ],
   },
 ];

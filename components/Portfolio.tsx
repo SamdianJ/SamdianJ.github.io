@@ -67,6 +67,14 @@ export function Home({ lang }: { lang: Lang }) {
             alt={en ? "Two people in front of an indoor garden waterfall" : "两人在室内花园瀑布前合影"} />
         </figure>
       </section>
+      <figure className="shell home-film">
+        <Film
+          name="monolithic-nine-demos-real-time-en"
+          alt={en ? "Nine robot manipulation demos with the Monolithic solver" : "Monolithic 求解器的九个机器人操作演示"}
+          lang={lang}
+        />
+        <figcaption>{en ? "Monolithic solver · Nine robot manipulation demos" : "Monolithic 求解器 · 九个机器人操作演示"}</figcaption>
+      </figure>
       <WorkGrid lang={lang} />
       <section className="shell harness" id="agent-harness" aria-labelledby="harness-title">
         <p className="meta">{en ? "Other work / Agent-friendly solvers" : "其他工作 / agent-friendly solver"}</p>

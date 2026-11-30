@@ -247,6 +247,12 @@ img {
   height: auto;
   border-radius: 3px;
 }
+.home-film {
+  margin-bottom: clamp(32px, 4.8vw, 76px);
+}
+.home-film .film {
+  aspect-ratio: 16 / 10;
+}
 .work {
   border-top: 1px solid var(--ink);
   padding-block: 24px 62px;
@@ -421,6 +427,7 @@ img {
 .case-film video {
   object-position: center;
 }
+.home-film figcaption,
 .case-film figcaption,
 .demo-film figcaption,
 .plot figcaption {
