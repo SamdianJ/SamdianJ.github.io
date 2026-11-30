@@ -201,6 +201,35 @@ export function StudyPage({ study: s, lang }: { study: Study; lang: Lang }) {
           </section>
         ))}
       </div>
+      {s.slug === "monolithic-solver" && (
+        <section id="designing-for-calibration" className="study-gallery">
+          <h2>{en ? "Designing for calibration" : "面向标定的求解器设计"}</h2>
+          <div className="calibration-copy">
+            <p>{en
+              ? "A unified architecture gives us a foundation for matching real behavior across tasks. Different tasks can share the same physical models, parameter definitions, and observables."
+              : "统一架构让我们能用同一套物理模型、参数定义和观测量，在不同任务中对照仿真与实测结果，使仿真贴近真实行为。"}</p>
+            <p>{en
+              ? "The next step is making the calibration loop practical: measure a real interaction, calibrate its parameters, simulate it, compare the results, and validate under different motions and loads."
+              : "下一步是把标定流程用起来：测量一次真实交互，标定相关参数，再仿真同一过程，将仿真与实测结果进行比较，最后换用不同的运动轨迹和载荷做验证。"}</p>
+            <p>{en ? "That requires:" : "这对求解器提出了四项要求："}</p>
+            <ul>
+              <li>{en ? "Physical parameters tied to measurable material and contact properties." : "物理参数要对应可测量的材料特性和接触特性。"}</li>
+              <li>{en ? "Consistent force and deformation outputs." : "不同任务中的力和形变要按一致的定义输出。"}</li>
+              <li>{en ? "Stable behavior as parameters change during optimization." : "优化过程中调整参数时，求解器仍须保持稳定。"}</li>
+              <li>{en ? "Efficient execution across many calibration trials." : "求解效率要能支持大量标定试验。"}</li>
+            </ul>
+            <p>{en
+              ? "It also requires distinguishing model errors from numerical and control errors, so that a successful fit remains useful beyond the experiment used to obtain it."
+              : "还需要区分模型误差、数值误差和控制误差，这样，通过一次实验拟合出的参数才有望在其他工况下继续适用。"}</p>
+            <p><strong>{en
+              ? "Matching real behavior should be a core design objective of the solver—and of the architecture around it."
+              : "让仿真与真实行为相符，应当是求解器及其整体架构的核心设计目标。"}</strong></p>
+            <Link className="text-link" href={localePath(lang, "/projects/newton-tuning/#measured-cable")}>
+              {en ? "See calibration experiments" : "查看标定实验"}
+            </Link>
+          </div>
+        </section>
+      )}
       {s.galleries?.map((gallery) => (
         <section key={gallery.id} id={gallery.id} className="study-gallery">
           <h2>{tr(gallery.heading, lang)}</h2>

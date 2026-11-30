@@ -506,6 +506,21 @@ img {
   font: 400 clamp(2rem, 4vw, 3rem)/1.2 var(--display);
   margin-bottom: 1.25rem;
 }
+.calibration-copy {
+  max-width: 68ch;
+  color: var(--sub);
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+.calibration-copy > * + * {
+  margin-block: 0.8em 0;
+}
+.calibration-copy ul {
+  padding-inline-start: 1.4em;
+}
+.calibration-copy strong {
+  color: var(--ink);
+}
 .gallery-grid .film video {
   object-fit: contain;
 }
